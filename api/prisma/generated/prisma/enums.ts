@@ -11,6 +11,7 @@
 
 export const UserRole = {
   admin: 'admin',
+  employee: 'employee',
   member: 'member'
 } as const
 
