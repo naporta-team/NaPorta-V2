@@ -175,6 +175,7 @@ app.post(
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
     const { name, email, password, role } = createUserSchema.parse(req.body);
+    console.log
 
     // Funcionário só cria membros; admin pode criar qualquer cargo
     if (role !== "member" && req.user.role !== "admin") {
@@ -656,6 +657,6 @@ app.setErrorHandler(
     }
 
     req.log.error(error);
-    return reply.status(500).send({ error: "Erro interno do servidor." });
+    return reply.status(500).send({ error: "Erro interno do servidor.", erro: error });
   },
 );
