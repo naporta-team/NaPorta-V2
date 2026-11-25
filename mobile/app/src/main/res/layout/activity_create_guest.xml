@@ -9,6 +9,7 @@
     <include layout="@layout/view_header" />
 
     <ScrollView
+        android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -23,7 +24,6 @@
             android:paddingTop="32dp"
             android:paddingBottom="32dp">
 
-            <!-- Voltar -->
             <ImageView
                 android:id="@+id/btnBack"
                 android:layout_width="24dp"
@@ -101,12 +101,12 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Room ID -->
+            <!-- Quarto (Spinner preenchido por GET /rooms) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="ID do quarto"
+                android:text="Quarto"
                 android:textColor="#172033"
                 android:textSize="13sp" />
 
@@ -134,20 +134,13 @@
                         android:contentDescription="@null"
                         app:tint="#7D8797" />
 
-                    <EditText
-                        android:id="@+id/etRoomId"
+                    <Spinner
+                        android:id="@+id/spRoom"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
-                        android:background="@null"
-                        android:hint="UUID do quarto"
-                        android:textColor="#172033"
-                        android:textColorHint="#7B8494"
-                        android:textSize="15sp"
-                        android:singleLine="true"
-                        android:inputType="text"
-                        android:padding="0dp" />
+                        android:spinnerMode="dropdown" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -163,6 +156,7 @@
                 android:focusable="true">
 
                 <TextView
+                    android:id="@+id/txtBtnCadastrar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
@@ -173,7 +167,7 @@
 
             </FrameLayout>
 
-            <!-- Token gerado -->
+            <!-- Resultado: QR code + link -->
             <LinearLayout
                 android:id="@+id/layoutTokenResult"
                 android:layout_width="match_parent"
@@ -194,14 +188,34 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Compartilhe o link abaixo com o hóspede:"
+                    android:text="Peça para o hóspede escanear o QR code abaixo:"
                     android:textColor="#737C8C"
                     android:textSize="13sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="11dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#DCE0E6"
+                    app:strokeWidth="1dp">
+
+                    <ImageView
+                        android:id="@+id/ivQrCode"
+                        android:layout_width="220dp"
+                        android:layout_height="220dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_margin="16dp"
+                        android:contentDescription="QR code de acesso do hóspede" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="#F1F3F6"
                     app:cardCornerRadius="11dp"
                     app:cardElevation="0dp"

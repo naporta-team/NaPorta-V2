@@ -1,21 +1,25 @@
 package com.example.naporta
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.naporta.network.CreateOrderRequest
 import com.example.naporta.network.OrderItemRequest
 import com.example.naporta.network.RetrofitClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class CartActivity : BaseActivity() {
+
     private lateinit var recyclerCart: RecyclerView
     private lateinit var txtSubtotal: TextView
     private lateinit var txtTotal: TextView
     private lateinit var btnCheckout: TextView
+
     private val adapter = CartAdapter(
         onIncrease = { CartStore.increase(it.productId) },
         onDecrease = { CartStore.decrease(it.productId) },
@@ -35,8 +39,8 @@ class CartActivity : BaseActivity() {
         recyclerCart.layoutManager = LinearLayoutManager(this)
         recyclerCart.adapter = adapter
 
-        findViewById<android.view.View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<android.view.View>(R.id.btnContinueShopping).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnContinueShopping).setOnClickListener { finish() }
 
         btnCheckout.setOnClickListener { submitOrder() }
     }
@@ -62,34 +66,50 @@ class CartActivity : BaseActivity() {
 
     private fun submitOrder() {
         val guestId = SessionManager.getGuestId(this)
-        if (guestId == null) {
-            Toast.makeText(this, "Identifique-se primeiro. Escaneie o QRCode do seu quarto.", Toast.LENGTH_LONG).show()
-            startActivity(android.content.Intent(this, ScanTokenActivity::class.java))
+        val guestToken = SessionManager.getGuestToken(this)
+
+        if (guestId == null || guestToken == null) {
+            toast("Identifique-se primeiro. Escaneie o QRCode do seu quarto.")
+            startActivity(Intent(this, ScanTokenActivity::class.java))
             return
         }
+
         val items = CartStore.items
         if (items.isEmpty()) {
-            Toast.makeText(this, "Seu carrinho está vazio.", Toast.LENGTH_SHORT).show()
+            toast("Seu carrinho está vazio.")
             return
         }
 
         val orderItems = items.map { OrderItemRequest(it.menuItemId, it.quantity) }
-
         btnCheckout.isEnabled = false
+
         lifecycleScope.launch {
             try {
+                // O token do QR vai no header; a API confere se ele pertence ao guest_id enviado
                 val response = RetrofitClient.api.createOrder(
+                    guestToken,
                     CreateOrderRequest(guestId, orderItems)
                 )
-                if (response.isSuccessful || response.code() == 200) {
+
+                if (response.isSuccessful) {
                     CartStore.clear()
-                    Toast.makeText(this@CartActivity, "Pedido realizado com sucesso!", Toast.LENGTH_LONG).show()
+                    toast("Pedido realizado com sucesso!")
                     finish()
                 } else {
-                    Toast.makeText(this@CartActivity, "Erro ao enviar pedido.", Toast.LENGTH_SHORT).show()
+                    when (response.code()) {
+                        401, 403 -> {
+                            // Token inválido ou hóspede já fez checkout
+                            SessionManager.clearGuest(this@CartActivity)
+                            toast("Seu acesso não está mais ativo. Procure a recepção.")
+                        }
+                        409 -> toast("Você já tem um pedido em andamento.")
+                        else -> toast("Erro ao enviar pedido (${response.code()}).")
+                    }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(this@CartActivity, "Sem conexão.", Toast.LENGTH_SHORT).show()
+                toast(exceptionMessage(e))
             } finally {
                 btnCheckout.isEnabled = true
             }

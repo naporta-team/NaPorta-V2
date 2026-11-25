@@ -1,5 +1,6 @@
 package com.example.naporta
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -7,13 +8,13 @@ import android.view.Gravity
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.naporta.network.MenuItemResponse
 import com.example.naporta.network.RetrofitClient
+import com.example.naporta.network.fetchAllPages
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MenuActivity : BaseActivity() {
@@ -39,17 +40,19 @@ class MenuActivity : BaseActivity() {
         adapter = MenuGuestAdapter(
             onAdd = { item ->
                 val price = item.price.toDoubleOrNull() ?: 0.0
-                CartStore.add(CartItem(
-                    productId = item.id.hashCode().toLong(),
-                    menuItemId = item.id,
-                    name = item.name,
-                    price = price,
-                    imageUrl = item.image_url ?: ""
-                ))
-                Toast.makeText(this, "${item.name} adicionado ao carrinho.", Toast.LENGTH_SHORT).show()
+                CartStore.add(
+                    CartItem(
+                        productId = item.id.hashCode().toLong(),
+                        menuItemId = item.id,
+                        name = item.name,
+                        price = price,
+                        imageUrl = item.image_url ?: ""
+                    )
+                )
+                toast("${item.name} adicionado ao carrinho.")
             },
             onDetails = { item ->
-                val intent = android.content.Intent(this, DishDetailsActivity::class.java).apply {
+                val intent = Intent(this, DishDetailsActivity::class.java).apply {
                     putExtra("item_id", item.id)
                     putExtra("item_name", item.name)
                     putExtra("item_price", item.price)
@@ -71,11 +74,16 @@ class MenuActivity : BaseActivity() {
         chipGroup = findViewById(R.id.chipGroup)
 
         btnPrev.setOnClickListener {
-            if (currentPage > 1) { currentPage--; renderPage() }
+            if (currentPage > 1) {
+                currentPage--
+                renderPage()
+            }
         }
         btnNext.setOnClickListener {
-            val totalPages = totalPages()
-            if (currentPage < totalPages) { currentPage++; renderPage() }
+            if (currentPage < totalPages()) {
+                currentPage++
+                renderPage()
+            }
         }
 
         findViewById<EditText>(R.id.etSearch).addTextChangedListener(object : TextWatcher {
@@ -91,22 +99,23 @@ class MenuActivity : BaseActivity() {
         loadMenu()
     }
 
+    // Cardápio do hóspede é público. fetchAllPages busca todas as páginas;
+    // a paginação de 15 por tela continua local, como já era.
     private fun loadMenu() {
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.api.getMenuGuest()
-                if (response.isSuccessful) {
-                    allItems = response.body() ?: emptyList()
-                    if (allItems.isEmpty()) {
-                        Toast.makeText(this@MenuActivity, "Nenhum item disponível no momento.", Toast.LENGTH_SHORT).show()
-                    }
-                    buildCategoryChips()
-                    applyFilters()
-                } else {
-                    Toast.makeText(this@MenuActivity, "Erro ao carregar cardápio.", Toast.LENGTH_SHORT).show()
+                allItems = fetchAllPages { page ->
+                    RetrofitClient.api.getMenuGuest(page, null)
                 }
+                if (allItems.isEmpty()) {
+                    toast("Nenhum item disponível no momento.")
+                }
+                buildCategoryChips()
+                applyFilters()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(this@MenuActivity, "Sem conexão com o servidor.", Toast.LENGTH_SHORT).show()
+                toast(exceptionMessage(e))
             }
         }
     }
@@ -158,16 +167,17 @@ class MenuActivity : BaseActivity() {
     }
 
     private fun renderPage() {
-        val totalPages = totalPages()
+        val pages = totalPages()
         val from = (currentPage - 1) * PAGE_SIZE
         val to = minOf(from + PAGE_SIZE, filteredItems.size)
         val pageItems = if (from < filteredItems.size) filteredItems.subList(from, to) else emptyList()
 
         adapter.submitList(pageItems)
-        txtPageInfo.text = "Página $currentPage de ${maxOf(totalPages, 1)}"
+        txtPageInfo.text = "Página $currentPage de $pages"
         btnPrev.alpha = if (currentPage > 1) 1f else 0.3f
-        btnNext.alpha = if (currentPage < totalPages) 1f else 0.3f
+        btnNext.alpha = if (currentPage < pages) 1f else 0.3f
     }
 
-    private fun totalPages() = maxOf(1, Math.ceil(filteredItems.size.toDouble() / PAGE_SIZE).toInt())
+    private fun totalPages(): Int =
+        maxOf(1, Math.ceil(filteredItems.size.toDouble() / PAGE_SIZE).toInt())
 }

@@ -5,7 +5,9 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PATCH
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -13,21 +15,37 @@ interface ApiService {
     @POST("sessions")
     suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
 
-    // Guest
+    // Guest (público: usado ao ler o QR code)
     @GET("guests/{token}")
     suspend fun getGuestByToken(@Path("token") token: String): Response<GuestResponse>
 
+    // Guests (equipe)
     @POST("guests")
     suspend fun createGuest(
         @Header("Authorization") bearer: String,
         @Body body: CreateGuestRequest
     ): Response<CreateGuestResponse>
 
-    // Users
+    // Rooms (equipe)
+    @GET("rooms")
+    suspend fun getRooms(
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int
+    ): Response<PaginatedResponse<RoomResponse>>
+
+    @POST("rooms")
+    suspend fun createRoom(
+        @Header("Authorization") bearer: String,
+        @Body body: CreateRoomRequest
+    ): Response<RoomResponse>
+
+    // Users (equipe)
     @GET("users")
     suspend fun getUsers(
-        @Header("Authorization") bearer: String
-    ): Response<List<UserResponse>>
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int,
+        @Query("query") query: String?
+    ): Response<PaginatedResponse<UserResponse>>
 
     @POST("users")
     suspend fun createUser(
@@ -35,22 +53,19 @@ interface ApiService {
         @Body body: CreateUserRequest
     ): Response<UserResponse>
 
-    // Rooms
-    @POST("rooms")
-    suspend fun createRoom(
-        @Header("Authorization") bearer: String,
-        @Body body: CreateRoomRequest
-    ): Response<RoomResponse>
-
-    // Menu (guest - só disponíveis, sem auth)
+    // Menu (público: só disponíveis)
     @GET("menu")
-    suspend fun getMenuGuest(): Response<List<MenuItemResponse>>
+    suspend fun getMenuGuest(
+        @Query("page") page: Int,
+        @Query("category") category: String?
+    ): Response<PaginatedResponse<MenuItemResponse>>
 
-    // Menu (admin - todos)
+    // Menu (equipe: todos)
     @GET("menu/all")
     suspend fun getMenuItems(
-        @Header("Authorization") bearer: String
-    ): Response<List<MenuItemResponse>>
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int
+    ): Response<PaginatedResponse<MenuItemResponse>>
 
     @POST("menu")
     suspend fun createMenuItem(
@@ -58,7 +73,10 @@ interface ApiService {
         @Body body: CreateMenuItemRequest
     ): Response<MenuItemResponse>
 
-    // Orders
+    // Orders (hóspede: precisa do token do QR no header)
     @POST("orders")
-    suspend fun createOrder(@Body body: CreateOrderRequest): Response<Unit>
+    suspend fun createOrder(
+        @Header("X-Guest-Token") guestToken: String,
+        @Body body: CreateOrderRequest
+    ): Response<OrderResponse>
 }

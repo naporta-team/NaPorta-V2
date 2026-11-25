@@ -1,5 +1,19 @@
 package com.example.naporta.network
 
+// --- Paginação: todas as listas da API vêm nesse formato ---
+data class PaginatedResponse<T>(
+    val data: List<T>,
+    val page: Int,
+    val perPage: Int,
+    val total: Int,
+    val totalPages: Int
+)
+
+// --- Auth ---
+data class LoginRequest(val email: String, val password: String)
+data class LoginUser(val id: String, val name: String, val email: String, val role: String)
+data class LoginResponse(val token: String, val user: LoginUser)
+
 // --- Guest ---
 data class GuestResponse(
     val id: String,
@@ -43,7 +57,8 @@ data class UserResponse(
 data class CreateUserRequest(
     val name: String,
     val email: String,
-    val password: String
+    val password: String,
+    val role: String = "member"
 )
 
 // --- MenuItem ---
@@ -51,7 +66,7 @@ data class MenuItemResponse(
     val id: String,
     val name: String,
     val description: String?,
-    val price: String,
+    val price: String,          // Decimal vem como string
     val image_url: String?,
     val category: String,
     val available: Boolean
@@ -76,6 +91,8 @@ data class OrderItemRequest(
     val quantity: Int
 )
 
-// --- Auth ---
-data class LoginRequest(val email: String, val password: String)
-data class LoginResponse(val token: String)
+data class OrderResponse(
+    val id: String,
+    val status: String,
+    val created_at: String
+)

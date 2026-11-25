@@ -9,7 +9,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.naporta.network.LoginRequest
 import com.example.naporta.network.RetrofitClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 class AdminLoginActivity : AppCompatActivity() {
 
@@ -26,7 +28,7 @@ class AdminLoginActivity : AppCompatActivity() {
             val password = etPassword.text.toString()
 
             if (email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Preencha e-mail e senha.", Toast.LENGTH_SHORT).show()
+                showToast("Preencha e-mail e senha.")
                 return@setOnClickListener
             }
 
@@ -34,21 +36,37 @@ class AdminLoginActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val response = RetrofitClient.api.login(LoginRequest(email, password))
-                    if (response.isSuccessful) {
-                        val jwt = response.body()!!.token
-                        SessionManager.saveAdminJwt(this@AdminLoginActivity, jwt)
-                        Toast.makeText(this@AdminLoginActivity, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show()
-                        startActivity(Intent(this@AdminLoginActivity, AdminDashboardActivity::class.java))
-                        finish()
+                    val body = response.body()
+
+                    if (!response.isSuccessful || body == null) {
+                        showToast("E-mail ou senha inválidos.")
+                    } else if (body.user.role == "member") {
+                        // Hóspede comum não entra na área da equipe
+                        showToast("Acesso restrito à equipe.")
                     } else {
-                        Toast.makeText(this@AdminLoginActivity, "E-mail ou senha inválidos.", Toast.LENGTH_SHORT).show()
+                        SessionManager.saveAdmin(
+                            this@AdminLoginActivity,
+                            body.token,
+                            body.user.role
+                        )
+                        showToast("Login realizado com sucesso!")
+                        startActivity(
+                            Intent(this@AdminLoginActivity, AdminDashboardActivity::class.java)
+                        )
+                        finish()
                     }
-                } catch (e: Exception) {
-                    Toast.makeText(this@AdminLoginActivity, "Sem conexão com o servidor.", Toast.LENGTH_SHORT).show()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IOException) {
+                    showToast("Sem conexão com o servidor.")
                 } finally {
                     btnEntrar.isEnabled = true
                 }
             }
         }
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 }

@@ -9,9 +9,15 @@ object SessionManager {
     private const val KEY_GUEST_NAME = "guest_name"
     private const val KEY_ROOM_NUMBER = "room_number"
     private const val KEY_ADMIN_JWT = "admin_jwt"
+    private const val KEY_ADMIN_ROLE = "admin_role"
+
+    private fun prefs(ctx: Context) =
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    // ---------- Hóspede ----------
 
     fun saveGuest(ctx: Context, token: String, id: String, name: String, room: String) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        prefs(ctx).edit()
             .putString(KEY_GUEST_TOKEN, token)
             .putString(KEY_GUEST_ID, id)
             .putString(KEY_GUEST_NAME, name)
@@ -19,35 +25,42 @@ object SessionManager {
             .apply()
     }
 
-    fun saveAdminJwt(ctx: Context, jwt: String) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_ADMIN_JWT, jwt)
-            .apply()
-    }
-
-    fun getGuestToken(ctx: Context) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_GUEST_TOKEN, null)
-
-    fun getGuestId(ctx: Context) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_GUEST_ID, null)
-
-    fun getGuestName(ctx: Context) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_GUEST_NAME, null)
-
-    fun getRoomNumber(ctx: Context) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ROOM_NUMBER, null)
-
-    fun getAdminJwt(ctx: Context) =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ADMIN_JWT, null)
-
-    fun adminBearer(ctx: Context) = "Bearer ${getAdminJwt(ctx) ?: ""}"
+    fun getGuestToken(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_TOKEN, null)
+    fun getGuestId(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_ID, null)
+    fun getGuestName(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_NAME, null)
+    fun getRoomNumber(ctx: Context): String? = prefs(ctx).getString(KEY_ROOM_NUMBER, null)
 
     fun clearGuest(ctx: Context) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        prefs(ctx).edit()
             .remove(KEY_GUEST_TOKEN)
             .remove(KEY_GUEST_ID)
             .remove(KEY_GUEST_NAME)
             .remove(KEY_ROOM_NUMBER)
+            .apply()
+    }
+
+    // ---------- Equipe (admin / employee) ----------
+
+    fun saveAdmin(ctx: Context, jwt: String, role: String) {
+        prefs(ctx).edit()
+            .putString(KEY_ADMIN_JWT, jwt)
+            .putString(KEY_ADMIN_ROLE, role)
+            .apply()
+    }
+
+    fun saveAdminJwt(ctx: Context, jwt: String) {
+        prefs(ctx).edit().putString(KEY_ADMIN_JWT, jwt).apply()
+    }
+
+    fun getAdminJwt(ctx: Context): String? = prefs(ctx).getString(KEY_ADMIN_JWT, null)
+    fun getAdminRole(ctx: Context): String? = prefs(ctx).getString(KEY_ADMIN_ROLE, null)
+
+    fun adminBearer(ctx: Context): String = "Bearer ${getAdminJwt(ctx).orEmpty()}"
+
+    fun clearAdmin(ctx: Context) {
+        prefs(ctx).edit()
+            .remove(KEY_ADMIN_JWT)
+            .remove(KEY_ADMIN_ROLE)
             .apply()
     }
 }

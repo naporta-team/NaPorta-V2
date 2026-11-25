@@ -2,15 +2,19 @@ package com.example.naporta
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.EditText
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.naporta.network.CreateRoomRequest
+import com.example.naporta.network.CreateUserRequest
 import com.example.naporta.network.RetrofitClient
+import com.example.naporta.network.fetchAllPages
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AdminUsersActivity : BaseAdminActivity() {
@@ -25,15 +29,15 @@ class AdminUsersActivity : BaseAdminActivity() {
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
-        findViewById<android.view.View>(R.id.btnNovoUsuario).setOnClickListener {
+        findViewById<View>(R.id.btnNovoUsuario).setOnClickListener {
             showCreateUserDialog()
         }
 
-        findViewById<android.view.View>(R.id.btnNovoQuarto)?.setOnClickListener {
+        findViewById<View>(R.id.btnNovoQuarto)?.setOnClickListener {
             showCreateRoomDialog()
         }
 
-        findViewById<android.view.View>(R.id.btnNovoHospede)?.setOnClickListener {
+        findViewById<View>(R.id.btnNovoHospede)?.setOnClickListener {
             startActivity(Intent(this, CreateGuestActivity::class.java))
         }
 
@@ -43,17 +47,23 @@ class AdminUsersActivity : BaseAdminActivity() {
     private fun loadUsers() {
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.api.getUsers(SessionManager.adminBearer(this@AdminUsersActivity))
-                if (response.isSuccessful) {
-                    adapter.submitList(response.body() ?: emptyList())
-                } else {
-                    Toast.makeText(this@AdminUsersActivity, "Erro ao carregar usuários.", Toast.LENGTH_SHORT).show()
+                val users = fetchAllPages { page ->
+                    RetrofitClient.api.getUsers(
+                        SessionManager.adminBearer(this@AdminUsersActivity),
+                        page,
+                        null // aqui entraria o texto da busca, se houver campo
+                    )
                 }
+                adapter.submitList(users)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(this@AdminUsersActivity, "Sem conexão.", Toast.LENGTH_SHORT).show()
+                handleAdminException(e)
             }
         }
     }
+
+    // ---------- Usuários ----------
 
     private fun showCreateUserDialog() {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_create_user, null)
@@ -64,8 +74,9 @@ class AdminUsersActivity : BaseAdminActivity() {
                 val name = view.findViewById<EditText>(R.id.etDialogName).text.toString().trim()
                 val email = view.findViewById<EditText>(R.id.etDialogEmail).text.toString().trim()
                 val password = view.findViewById<EditText>(R.id.etDialogPassword).text.toString()
+
                 if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(this, "Preencha todos os campos.", Toast.LENGTH_SHORT).show()
+                    toast("Preencha todos os campos.")
                     return@setPositiveButton
                 }
                 createUser(name, email, password)
@@ -79,24 +90,31 @@ class AdminUsersActivity : BaseAdminActivity() {
             try {
                 val response = RetrofitClient.api.createUser(
                     SessionManager.adminBearer(this@AdminUsersActivity),
-                    com.example.naporta.network.CreateUserRequest(name, email, password)
+                    CreateUserRequest(name, email, password)
                 )
                 if (response.isSuccessful) {
-                    Toast.makeText(this@AdminUsersActivity, "Usuário criado!", Toast.LENGTH_SHORT).show()
+                    toast("Usuário criado!")
                     loadUsers()
                 } else {
-                    Toast.makeText(this@AdminUsersActivity, "Erro: e-mail já existe.", Toast.LENGTH_SHORT).show()
+                    handleAdminFailure(
+                        response.code(),
+                        if (response.code() == 409) "E-mail já cadastrado." else null
+                    )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(this@AdminUsersActivity, "Sem conexão.", Toast.LENGTH_SHORT).show()
+                handleAdminException(e)
             }
         }
     }
 
+    // ---------- Quartos ----------
+
     private fun showCreateRoomDialog() {
         val et = EditText(this).apply {
             hint = "Número do quarto (ex: 101)"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            inputType = InputType.TYPE_CLASS_NUMBER
             setPadding(48, 32, 48, 32)
         }
         AlertDialog.Builder(this)
@@ -105,23 +123,32 @@ class AdminUsersActivity : BaseAdminActivity() {
             .setPositiveButton("Cadastrar") { _, _ ->
                 val number = et.text.toString().trim()
                 if (number.isEmpty()) return@setPositiveButton
-                lifecycleScope.launch {
-                    try {
-                        val response = RetrofitClient.api.createRoom(
-                            SessionManager.adminBearer(this@AdminUsersActivity),
-                            CreateRoomRequest(number)
-                        )
-                        if (response.isSuccessful) {
-                            Toast.makeText(this@AdminUsersActivity, "Quarto ${response.body()?.number} criado!", Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(this@AdminUsersActivity, "Quarto já existe.", Toast.LENGTH_SHORT).show()
-                        }
-                    } catch (e: Exception) {
-                        Toast.makeText(this@AdminUsersActivity, "Sem conexão.", Toast.LENGTH_SHORT).show()
-                    }
-                }
+                createRoom(number)
             }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    private fun createRoom(number: String) {
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.api.createRoom(
+                    SessionManager.adminBearer(this@AdminUsersActivity),
+                    CreateRoomRequest(number)
+                )
+                if (response.isSuccessful) {
+                    toast("Quarto ${response.body()?.number ?: number} criado!")
+                } else {
+                    handleAdminFailure(
+                        response.code(),
+                        if (response.code() == 409) "Quarto já cadastrado." else null
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleAdminException(e)
+            }
+        }
     }
 }
