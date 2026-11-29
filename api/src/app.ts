@@ -349,6 +349,60 @@ app.get("/menu", async (req: FastifyRequest, reply: FastifyReply) => {
   return reply.status(200).send(paginated(data, total, page));
 });
 
+const topMenuQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(10).default(2),
+});
+
+// Público: itens disponíveis mais pedidos nos últimos 30 dias
+app.get("/menu/top", async (req: FastifyRequest, reply: FastifyReply) => {
+  const { limit } = topMenuQuerySchema.parse(req.query);
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+  const grouped = await prisma.orderItem.groupBy({
+    by: ["menu_item_id"],
+    _sum: { quantity: true },
+    where: {
+      order: {
+        created_at: { gte: since },
+        status: { not: "cancelled" },
+      },
+    },
+    orderBy: { _sum: { quantity: "desc" } },
+    take: limit * 5,
+  });
+
+  if (grouped.length === 0) {
+    return reply.status(200).send([]);
+  }
+
+  const totalSoldById = new Map(
+    grouped.map((g) => [g.menu_item_id, g._sum.quantity ?? 0]),
+  );
+
+  const menuItems = await prisma.menuItem.findMany({
+    where: {
+      id: { in: grouped.map((g) => g.menu_item_id) },
+      available: true,
+    },
+  });
+
+  const topItems = menuItems
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      image_url: item.image_url,
+      category: item.category,
+      available: item.available,
+      total_sold: totalSoldById.get(item.id) ?? 0,
+    }))
+    .sort((a, b) => b.total_sold - a.total_sold || a.name.localeCompare(b.name, "pt-BR"))
+    .slice(0, limit);
+
+  return reply.status(200).send(topItems);
+});
+
 // Equipe: todos os itens, inclusive indisponíveis
 app.get(
   "/menu/all",

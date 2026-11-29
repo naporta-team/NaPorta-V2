@@ -184,7 +184,7 @@
 
 ## Pendências Gerais
 
-- [ ] Etapa 2 em andamento: endpoint `GET /menu/top` (Top Mais Pedidos, últimos 30 dias)
+- [x] Etapa 2 em andamento: endpoint `GET /menu/top` (Top Mais Pedidos, últimos 30 dias)
 - [ ] Tela de pedidos do hóspede (layout pronto no Figma, sem integração)
 - [ ] Tela de acompanhamento e cancelamento de pedido
 - [ ] Dashboard administrativo no app (layout pronto no Figma, sem integração)
