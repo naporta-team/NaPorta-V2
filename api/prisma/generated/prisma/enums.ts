@@ -29,11 +29,9 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
 
 export const MenuItemCategory = {
-  breakfast: 'breakfast',
-  lunch: 'lunch',
-  dinner: 'dinner',
-  drinks: 'drinks',
-  snacks: 'snacks'
+  pratos: 'pratos',
+  bebidas: 'bebidas',
+  sobremesas: 'sobremesas'
 } as const
 
 export type MenuItemCategory = (typeof MenuItemCategory)[keyof typeof MenuItemCategory]

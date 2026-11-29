@@ -21,7 +21,7 @@ declare module "@fastify/jwt" {
 export const app = fastify();
 
 const PAGE_SIZE = 15;
-const MENU_CATEGORIES = ["breakfast", "lunch", "dinner", "drinks", "snacks"] as const;
+const MENU_CATEGORIES = ["pratos", "bebidas", "sobremesas"] as const;
 
 class AppError extends Error {
   statusCode: number;
@@ -657,6 +657,6 @@ app.setErrorHandler(
     }
 
     req.log.error(error);
-    return reply.status(500).send({ error: "Erro interno do servidor.", erro: error });
+    return reply.status(500).send({ error: "Erro interno do servidor."});
   },
 );
