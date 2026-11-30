@@ -141,6 +141,4 @@
         </LinearLayout>
     </ScrollView>
 
-    <include android:id="@+id/includeFooter" layout="@layout/view_footer" />
-
 </LinearLayout>
