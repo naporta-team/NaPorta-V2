@@ -80,9 +80,22 @@ interface ApiService {
     ): Response<MenuItemResponse>
 
     // Orders (hóspede: precisa do token do QR no header)
+    @GET("orders/{guest_id}")
+    suspend fun getGuestOrders(
+        @Path("guest_id") guestId: String,
+        @Header("X-Guest-Token") guestToken: String,
+        @Query("page") page: Int
+    ): Response<PaginatedResponse<GuestOrderResponse>>
+
     @POST("orders")
     suspend fun createOrder(
         @Header("X-Guest-Token") guestToken: String,
         @Body body: CreateOrderRequest
+    ): Response<OrderResponse>
+
+    @PATCH("orders/{id}/cancel")
+    suspend fun cancelOrder(
+        @Path("id") orderId: String,
+        @Header("X-Guest-Token") guestToken: String
     ): Response<OrderResponse>
 }

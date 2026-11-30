@@ -107,3 +107,17 @@ data class OrderResponse(
     val status: String,
     val created_at: String
 )
+
+data class GuestOrderItemResponse(
+    val id: String,
+    val quantity: Int,
+    val price: String,
+    val menu_item: MenuItemResponse
+)
+
+data class GuestOrderResponse(
+    val id: String,
+    val status: String,
+    val created_at: String,
+    val items: List<GuestOrderItemResponse>
+)

@@ -42,7 +42,7 @@ open class BaseActivity : AppCompatActivity() {
 
         val activeTab = when (this) {
             is MenuActivity -> "menu"
-            is MyOrdersActivity -> "orders"
+            is MyOrdersActivity, is OrderDetailActivity -> "orders"
             is CartActivity -> "carrinho"
             else -> null
         }
