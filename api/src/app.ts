@@ -218,7 +218,6 @@ app.post(
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
     const { name, email, password, role } = createUserSchema.parse(req.body);
-    console.log
 
     // Funcionário só cria membros; admin pode criar qualquer cargo
     if (role !== "member" && req.user.role !== "admin") {
@@ -657,11 +656,28 @@ app.patch<{ Params: { id: string } }>(
   },
 );
 
-// Admin: se o item já tiver pedidos, o banco recusa (P2003) e o handler responde 409
+// Admin: verificação explícita de pedidos vinculados antes de excluir (409)
 app.delete<{ Params: { id: string } }>(
   "/menu/:id",
   { preHandler: requireRole("admin") },
   async (req, reply) => {
+    const item = await prisma.menuItem.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!item) {
+      throw new AppError(404, "Item não encontrado.");
+    }
+
+    const orderItemsCount = await prisma.orderItem.count({
+      where: { menu_item_id: req.params.id },
+    });
+    if (orderItemsCount > 0) {
+      throw new AppError(
+        409,
+        "Este item já foi pedido e não pode ser excluído. Desative-o em vez de excluir.",
+      );
+    }
+
     await prisma.menuItem.delete({ where: { id: req.params.id } });
     return reply.status(204).send();
   },
@@ -1029,6 +1045,6 @@ app.setErrorHandler(
     }
 
     req.log.error(error);
-    return reply.status(500).send({ error: "Erro interno do servidor."});
+    return reply.status(500).send({ error: "Erro interno do servidor." });
   },
 );
