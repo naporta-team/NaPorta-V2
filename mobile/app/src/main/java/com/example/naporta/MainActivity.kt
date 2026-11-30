@@ -6,7 +6,6 @@ import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.naporta.network.RetrofitClient
 import kotlinx.coroutines.CancellationException
@@ -20,6 +19,10 @@ class MainActivity : BaseActivity() {
         setContentView(R.layout.activity_main)
 
         setupCards()
+
+        findViewById<View>(R.id.btnScanQrCode)?.setOnClickListener {
+            startActivity(Intent(this, ScanTokenActivity::class.java))
+        }
 
         val deepLinkToken = intent?.data?.lastPathSegment
         if (!deepLinkToken.isNullOrBlank()) {
@@ -49,13 +52,15 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, GuestProfileActivity::class.java))
         }
         setupCard(R.id.cardSupport, "Suporte", "Fale com a recepção", R.drawable.ic_support) { }
-
-        findViewById<View>(R.id.btnScanQrCode)?.setOnClickListener {
-            startActivity(Intent(this, ScanTokenActivity::class.java))
-        }
     }
 
-    private fun setupCard(includeId: Int, title: String, subtitle: String, iconRes: Int, onClick: () -> Unit) {
+    private fun setupCard(
+        includeId: Int,
+        title: String,
+        subtitle: String,
+        iconRes: Int,
+        onClick: () -> Unit
+    ) {
         val card = findViewById<View>(includeId) ?: run {
             Log.w(TAG, "Card não encontrado: id $includeId")
             return
@@ -84,29 +89,33 @@ class MainActivity : BaseActivity() {
                 val response = RetrofitClient.api.getGuestByToken(token)
                 val guest = response.body()
 
-                if (response.isSuccessful && guest != null) {
-                    SessionManager.saveGuest(
-                        this@MainActivity,
-                        guest.token,
-                        guest.id,
-                        guest.name,
-                        guest.room.number
-                    )
-                    applyGuestToUi(guest.name, guest.room.number)
-                } else {
-                    // Hóspede inativo ou QR inválido: descarta sessão antiga
-                    // SessionManager.clear(this@MainActivity) // crie se não existir
-                    refreshGuestUi()
-                    showToast("QRCode inválido ou expirado.")
+                when {
+                    response.isSuccessful && guest != null -> {
+                        SessionManager.saveGuest(
+                            this@MainActivity,
+                            guest.token,
+                            guest.id,
+                            guest.name,
+                            guest.room.number
+                        )
+                        refreshGuestUi()
+                    }
+                    response.code() == 404 -> {
+                        // Checkout feito ou QR inválido: descarta a sessão anterior
+                        SessionManager.clearGuest(this@MainActivity)
+                        refreshGuestUi()
+                        toast("QRCode inválido ou acesso encerrado.")
+                    }
+                    else -> toast("Erro no servidor (${response.code()}).")
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
                 Log.e(TAG, "Falha de rede ao buscar hóspede", e)
-                showToast("Sem conexão com o servidor.")
+                toast("Sem conexão com o servidor.")
             } catch (e: Exception) {
                 Log.e(TAG, "Erro inesperado ao buscar hóspede", e)
-                showToast("Erro inesperado. Tente novamente.")
+                toast("Erro inesperado. Tente novamente.")
             }
         }
     }
@@ -118,10 +127,6 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.includeHeader)
             ?.findViewById<TextView>(R.id.tvHeaderRoomNumber)
             ?.text = room
-    }
-
-    private fun showToast(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     companion object {
