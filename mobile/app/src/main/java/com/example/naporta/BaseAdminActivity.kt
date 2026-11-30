@@ -1,17 +1,32 @@
 package com.example.naporta
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
 import androidx.core.widget.ImageViewCompat
-import android.content.res.ColorStateList
-import android.os.Bundle
+import androidx.drawerlayout.widget.DrawerLayout
 
 open class BaseAdminActivity : AppCompatActivity() {
+
+    private var drawerLayout: DrawerLayout? = null
+
+    override fun setContentView(layoutResID: Int) {
+        val baseView = LayoutInflater.from(this).inflate(R.layout.activity_base_admin, null)
+        val container = baseView.findViewById<FrameLayout>(R.id.adminContentContainer)
+        LayoutInflater.from(this).inflate(layoutResID, container, true)
+        super.setContentView(baseView)
+        drawerLayout = baseView.findViewById(R.id.drawerLayout)
+    }
 
     override fun onStart() {
         super.onStart()
@@ -19,65 +34,109 @@ open class BaseAdminActivity : AppCompatActivity() {
         setupSidebar()
     }
 
-    private fun setupAdminHeader() {
-        val header = findViewById<android.view.View>(R.id.includeHeader) ?: return
+    protected fun handleAdminFailure() {
+        SessionManager.clearAdmin(this)
+        startActivity(
+            Intent(this, AdminLoginActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        finish()
+    }
 
-        // Decodifica nome do JWT (payload base64) ou usa fallback
-        val jwt = SessionManager.getAdminJwt(this)
-        if (jwt != null) {
-            try {
-                val payload = jwt.split(".")[1]
-                val decoded = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE))
-                val name = org.json.JSONObject(decoded).optString("name", "Admin")
-                header.findViewById<TextView>(R.id.tvAdminName)?.text = name
-            } catch (_: Exception) {
-                header.findViewById<TextView>(R.id.tvAdminName)?.text = "Admin"
-            }
-        }
+    private fun resolveAdminInfo(): Triple<String, String, String> {
+        var name = SessionManager.getAdminName(this).orEmpty().trim()
+        var role = SessionManager.getAdminRole(this).orEmpty().trim()
 
-        header.findViewById<android.view.View>(R.id.headerLogo)?.setOnClickListener {
-            if (this !is AdminDashboardActivity) {
-                startActivity(Intent(this, AdminDashboardActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
-            }
-        }
-
-        header.findViewById<android.view.View>(R.id.btnHamburger)?.setOnClickListener { view ->
-            val popup = android.widget.PopupMenu(this, view)
-            popup.menu.add(0, R.id.itemDashboard, 0, "Dashboard")
-            popup.menu.add(0, R.id.itemPedidos, 1, "Pedidos")
-            popup.menu.add(0, R.id.itemUsuarios, 2, "Usuários")
-            popup.menu.add(0, R.id.itemCardapio, 3, "Cardápio")
-            popup.menu.add(0, R.id.itemCategorias, 4, "Categorias")
-            popup.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    R.id.itemDashboard -> { if (this !is AdminDashboardActivity) startActivity(Intent(this, AdminDashboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)); true }
-                    R.id.itemPedidos -> { if (this !is AdminOrdersActivity) startActivity(Intent(this, AdminOrdersActivity::class.java)); true }
-                    R.id.itemUsuarios -> { if (this !is AdminUsersActivity) startActivity(Intent(this, AdminUsersActivity::class.java)); true }
-                    R.id.itemCardapio -> { if (this !is AdminMenuActivity) startActivity(Intent(this, AdminMenuActivity::class.java)); true }
-                    R.id.itemCategorias -> { if (this !is AdminCategoriesActivity) startActivity(Intent(this, AdminCategoriesActivity::class.java)); true }
-                    else -> false
+        if (name.isEmpty() || role.isEmpty()) {
+            val jwt = SessionManager.getAdminJwt(this)
+            if (jwt != null) {
+                try {
+                    val payload = jwt.split(".")[1]
+                    val decoded = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE))
+                    val json = org.json.JSONObject(decoded)
+                    if (name.isEmpty()) name = json.optString("name", "")
+                    if (role.isEmpty()) role = json.optString("role", "")
+                } catch (_: Exception) {
                 }
             }
-            popup.show()
+        }
+
+        val displayName = name.ifEmpty { "Equipe" }
+        val displayRole = when (role) {
+            "admin" -> "Administrador"
+            "employee" -> "Funcionário"
+            else -> role.replaceFirstChar { it.uppercase() }.ifEmpty { "Equipe" }
+        }
+        val initials = displayName.split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .mapNotNull { it.firstOrNull()?.uppercaseChar() }
+            .joinToString("")
+            .ifEmpty { "?" }
+
+        return Triple(displayName, displayRole, initials)
+    }
+
+    private fun setupAdminHeader() {
+        val container = findViewById<View>(R.id.adminContentContainer) ?: return
+        val header = container.findViewById<View>(R.id.includeHeader) ?: return
+        val (displayName, _, _) = resolveAdminInfo()
+
+        header.findViewById<TextView>(R.id.tvAdminName)?.text = displayName
+
+        header.findViewById<View>(R.id.headerLogo)?.setOnClickListener {
+            if (this !is AdminDashboardActivity) {
+                startActivity(
+                    Intent(this, AdminDashboardActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            }
+        }
+
+        header.findViewById<View>(R.id.btnHamburger)?.setOnClickListener {
+            drawerLayout?.openDrawer(GravityCompat.START)
         }
     }
 
     private fun setupSidebar() {
-        findViewById<LinearLayout>(R.id.itemDashboard)?.setOnClickListener {
-            if (this !is AdminDashboardActivity) startActivity(Intent(this, AdminDashboardActivity::class.java))
+        val drawer = drawerLayout ?: return
+        val (displayName, displayRole, initials) = resolveAdminInfo()
+
+        drawer.findViewById<TextView>(R.id.txtSidebarInitials)?.text = initials
+        drawer.findViewById<TextView>(R.id.txtSidebarAdminName)?.text = displayName
+        drawer.findViewById<TextView>(R.id.txtSidebarAdminRole)?.text = displayRole
+        drawer.findViewById<View>(R.id.btnSidebarLogout)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            handleAdminFailure()
         }
-        findViewById<LinearLayout>(R.id.itemPedidos)?.setOnClickListener {
-            if (this !is AdminOrdersActivity) startActivity(Intent(this, AdminOrdersActivity::class.java))
+
+        drawer.findViewById<LinearLayout>(R.id.itemDashboard)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            if (this !is AdminDashboardActivity) {
+                startActivity(Intent(this, AdminDashboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            }
         }
-        findViewById<LinearLayout>(R.id.itemUsuarios)?.setOnClickListener {
-            if (this !is AdminUsersActivity) startActivity(Intent(this, AdminUsersActivity::class.java))
+        drawer.findViewById<LinearLayout>(R.id.itemPedidos)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            if (this !is AdminOrdersActivity) {
+                startActivity(Intent(this, AdminOrdersActivity::class.java))
+            }
         }
-        findViewById<LinearLayout>(R.id.itemCardapio)?.setOnClickListener {
-            if (this !is AdminMenuActivity) startActivity(Intent(this, AdminMenuActivity::class.java))
+        drawer.findViewById<LinearLayout>(R.id.itemUsuarios)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            if (this !is AdminUsersActivity) {
+                startActivity(Intent(this, AdminUsersActivity::class.java))
+            }
         }
-        findViewById<LinearLayout>(R.id.itemCategorias)?.setOnClickListener {
-            if (this !is AdminCategoriesActivity) startActivity(Intent(this, AdminCategoriesActivity::class.java))
+        drawer.findViewById<LinearLayout>(R.id.itemCardapio)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            if (this !is AdminMenuActivity) {
+                startActivity(Intent(this, AdminMenuActivity::class.java))
+            }
+        }
+        drawer.findViewById<LinearLayout>(R.id.itemCategorias)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            Toast.makeText(this, "Em breve.", Toast.LENGTH_SHORT).show()
         }
 
         val activeItem = when (this) {
@@ -85,20 +144,19 @@ open class BaseAdminActivity : AppCompatActivity() {
             is AdminOrdersActivity -> R.id.itemPedidos
             is AdminUsersActivity -> R.id.itemUsuarios
             is AdminMenuActivity -> R.id.itemCardapio
-            is AdminCategoriesActivity -> R.id.itemCategorias
             else -> null
         }
-        activeItem?.let { activateSidebarItem(it) }
+        activeItem?.let { activateSidebarItem(drawer, it) }
     }
 
-    private fun activateSidebarItem(activeId: Int) {
+    private fun activateSidebarItem(drawer: DrawerLayout, activeId: Int) {
         val blue = Color.parseColor("#2F6BFF")
         val gray = Color.parseColor("#7C8492")
         val textDark = Color.parseColor("#172033")
 
         val items = listOf(R.id.itemDashboard, R.id.itemPedidos, R.id.itemUsuarios, R.id.itemCardapio, R.id.itemCategorias)
         for (id in items) {
-            val item = findViewById<LinearLayout>(id) ?: continue
+            val item = drawer.findViewById<LinearLayout>(id) ?: continue
             val isActive = id == activeId
             val color = if (isActive) blue else gray
 

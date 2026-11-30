@@ -39,6 +39,7 @@
         <activity android:name=".AdminLoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AdminDashboardActivity" android:exported="false" />
         <activity android:name=".AdminOrdersActivity" android:exported="false" />
+        <activity android:name=".AdminOrderDetailActivity" android:exported="false" />
         <activity android:name=".AdminMenuActivity" android:exported="false" />
         <activity android:name=".AdminUsersActivity" android:exported="false" />
         <activity android:name=".AdminCategoriesActivity" android:exported="false" />

@@ -10,6 +10,7 @@ object SessionManager {
     private const val KEY_ROOM_NUMBER = "room_number"
     private const val KEY_ADMIN_JWT = "admin_jwt"
     private const val KEY_ADMIN_ROLE = "admin_role"
+    private const val KEY_ADMIN_NAME = "admin_name"
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -41,10 +42,11 @@ object SessionManager {
 
     // ---------- Equipe (admin / employee) ----------
 
-    fun saveAdmin(ctx: Context, jwt: String, role: String) {
+    fun saveAdmin(ctx: Context, jwt: String, role: String, name: String = "") {
         prefs(ctx).edit()
             .putString(KEY_ADMIN_JWT, jwt)
             .putString(KEY_ADMIN_ROLE, role)
+            .putString(KEY_ADMIN_NAME, name)
             .apply()
     }
 
@@ -54,6 +56,7 @@ object SessionManager {
 
     fun getAdminJwt(ctx: Context): String? = prefs(ctx).getString(KEY_ADMIN_JWT, null)
     fun getAdminRole(ctx: Context): String? = prefs(ctx).getString(KEY_ADMIN_ROLE, null)
+    fun getAdminName(ctx: Context): String? = prefs(ctx).getString(KEY_ADMIN_NAME, null)
 
     fun adminBearer(ctx: Context): String = "Bearer ${getAdminJwt(ctx).orEmpty()}"
 
@@ -61,6 +64,7 @@ object SessionManager {
         prefs(ctx).edit()
             .remove(KEY_ADMIN_JWT)
             .remove(KEY_ADMIN_ROLE)
+            .remove(KEY_ADMIN_NAME)
             .apply()
     }
 }

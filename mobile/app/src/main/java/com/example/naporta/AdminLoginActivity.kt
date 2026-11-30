@@ -51,7 +51,8 @@ class AdminLoginActivity : AppCompatActivity() {
                         SessionManager.saveAdmin(
                             this@AdminLoginActivity,
                             body.token,
-                            body.user.role
+                            body.user.role,
+                            body.user.name
                         )
                         showToast("Login realizado com sucesso!")
                         startActivity(
