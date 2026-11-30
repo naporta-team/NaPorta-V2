@@ -688,7 +688,56 @@ app.get(
       }
     }
 
-    return reply.status(200).send(summary);
+    const [pendingOrders, preparingOrders, deliveredToday, availableMenuItems] =
+      await prisma.$transaction([
+        prisma.order.count({ where: { status: "pending" } }),
+        prisma.order.count({ where: { status: "preparing" } }),
+        prisma.order.count({
+          where: { status: "delivered", created_at: { gte: startOfDay } },
+        }),
+        prisma.menuItem.count({ where: { available: true } }),
+      ]);
+
+    // Weekly volume: Mon-Sun of the current week
+    const dow = now.getDay(); // 0 = Sun
+    const mondayOffset = dow === 0 ? -6 : 1 - dow;
+    const weekStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + mondayOffset,
+    );
+    const dayLabels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const weeklyVolume = await Promise.all(
+      dayLabels.map(async (label, i) => {
+        const dayStart = new Date(
+          weekStart.getFullYear(),
+          weekStart.getMonth(),
+          weekStart.getDate() + i,
+        );
+        const dayEnd = new Date(
+          dayStart.getFullYear(),
+          dayStart.getMonth(),
+          dayStart.getDate() + 1,
+        );
+        const dateStr = `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2, "0")}-${String(dayStart.getDate()).padStart(2, "0")}`;
+        const orders = await prisma.order.count({
+          where: {
+            status: { not: "cancelled" },
+            created_at: { gte: dayStart, lt: dayEnd },
+          },
+        });
+        return { label, date: dateStr, orders };
+      }),
+    );
+
+    return reply.status(200).send({
+      ...summary,
+      pendingOrders,
+      preparingOrders,
+      deliveredToday,
+      availableMenuItems,
+      weeklyVolume,
+    });
   },
 );
 
