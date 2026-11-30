@@ -681,37 +681,65 @@ const createOrderSchema = z.object({
     .min(1),
 });
 
-// Hóspede: só vê os próprios pedidos
+// Hóspede (com X-Guest-Token): lista os próprios pedidos
+// Equipe (com Authorization Bearer): detalhe de um pedido por id
 app.get<{ Params: { guest_id: string } }>(
   "/orders/:guest_id",
   async (req, reply) => {
-    const { guest_id } = req.params;
-    await assertGuestAccess(req.headers["x-guest-token"], guest_id);
+    const paramId = req.params.guest_id;
 
-    const { page } = paginationSchema.parse(req.query);
-    const where = { guest_id };
+    if (req.headers["x-guest-token"] !== undefined) {
+      await assertGuestAccess(req.headers["x-guest-token"], paramId);
 
-    const [orders, total] = await prisma.$transaction([
-      prisma.order.findMany({
-        where,
-        include: {
-          items: { include: { menu_item: { include: { category: true } } } },
-        },
-        orderBy: { created_at: "desc" },
-        ...paginate(page),
-      }),
-      prisma.order.count({ where }),
-    ]);
+      const { page } = paginationSchema.parse(req.query);
+      const where = { guest_id: paramId };
 
-    const data = orders.map((o) => ({
-      ...o,
-      items: o.items.map((i) => ({
+      const [orders, total] = await prisma.$transaction([
+        prisma.order.findMany({
+          where,
+          include: {
+            items: { include: { menu_item: { include: { category: true } } } },
+          },
+          orderBy: { created_at: "desc" },
+          ...paginate(page),
+        }),
+        prisma.order.count({ where }),
+      ]);
+
+      const data = orders.map((o) => ({
+        ...o,
+        items: o.items.map((i) => ({
+          ...i,
+          menu_item: serializeMenuItem(i.menu_item),
+        })),
+      }));
+
+      return reply.status(200).send(paginated(data, total, page));
+    }
+
+    await req.jwtVerify();
+    if (req.user.role !== "employee" && req.user.role !== "admin") {
+      throw new AppError(403, "Acesso negado.");
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: paramId },
+      include: {
+        guest: { include: { room: true } },
+        items: { include: { menu_item: { include: { category: true } } } },
+      },
+    });
+    if (!order) {
+      throw new AppError(404, "Pedido não encontrado.");
+    }
+
+    return reply.status(200).send({
+      ...order,
+      items: order.items.map((i) => ({
         ...i,
         menu_item: serializeMenuItem(i.menu_item),
       })),
-    }));
-
-    return reply.status(200).send(paginated(data, total, page));
+    });
   },
 );
 
@@ -763,15 +791,21 @@ app.post("/orders", async (req: FastifyRequest, reply: FastifyReply) => {
   });
 });
 
-// Equipe: todos os pedidos
+const adminOrdersQuerySchema = paginationSchema.extend({
+  status: z.enum(["pending", "preparing", "delivered", "cancelled"]).optional(),
+});
+
+// Equipe: todos os pedidos (com filtro opcional por status)
 app.get(
   "/orders",
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
-    const { page } = paginationSchema.parse(req.query);
+    const { page, status } = adminOrdersQuerySchema.parse(req.query);
+    const where = status ? { status } : {};
 
     const [orders, total] = await prisma.$transaction([
       prisma.order.findMany({
+        where,
         include: {
           guest: { include: { room: true } },
           items: { include: { menu_item: { include: { category: true } } } },
@@ -779,7 +813,7 @@ app.get(
         orderBy: { created_at: "desc" },
         ...paginate(page),
       }),
-      prisma.order.count(),
+      prisma.order.count({ where }),
     ]);
 
     const data = orders.map((o) => ({
