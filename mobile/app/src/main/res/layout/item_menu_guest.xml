@@ -2,27 +2,30 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="102dp"
+    android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="#DDE2E9"
+    app:cardElevation="2dp"
+    app:cardMaxElevation="2dp"
+    app:cardPreventCornerOverlap="false"
+    app:strokeColor="#E2E5EA"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:padding="10dp">
+        android:orientation="horizontal"
+        android:padding="12dp">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="80dp"
             android:layout_height="80dp"
-            app:cardCornerRadius="11dp"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -30,63 +33,64 @@
                 android:id="@+id/imgDish"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:contentDescription="@null"
                 android:scaleType="centerCrop"
-                android:src="@drawable/img_hamburguer"
-                android:contentDescription="@null" />
+                android:src="@drawable/img_hamburguer" />
 
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/txtDishName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#172033"
-                android:textSize="14sp"
-                android:textStyle="bold"
+                android:ellipsize="end"
                 android:maxLines="1"
-                android:ellipsize="end" />
+                android:textColor="#172033"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtDishDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:textColor="#7C8492"
-                android:textSize="11sp"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="2"
-                android:ellipsize="end" />
+                android:textColor="#7C8492"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/txtDishPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#172033"
-                android:textSize="12sp"
+                android:layout_marginTop="6dp"
+                android:textColor="#2F6BFF"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
         <TextView
             android:id="@+id/btnAddToCart"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_chip_active"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:text="+"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
-            android:includeFontPadding="false"
-            android:clickable="true"
-            android:focusable="true" />
+            android:textStyle="bold" />
 
     </LinearLayout>
 
