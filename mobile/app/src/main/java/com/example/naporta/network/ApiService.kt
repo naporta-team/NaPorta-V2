@@ -60,6 +60,12 @@ interface ApiService {
         @Query("category") category: String?
     ): Response<PaginatedResponse<MenuItemResponse>>
 
+    // Menu (público: top mais pedidos nos últimos 30 dias)
+    @GET("menu/top")
+    suspend fun getTopMenu(
+        @Query("limit") limit: Int = 2
+    ): Response<List<TopMenuItemResponse>>
+
     // Menu (equipe: todos)
     @GET("menu/all")
     suspend fun getMenuItems(

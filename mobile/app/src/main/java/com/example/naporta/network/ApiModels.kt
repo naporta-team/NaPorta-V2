@@ -72,6 +72,17 @@ data class MenuItemResponse(
     val available: Boolean
 )
 
+data class TopMenuItemResponse(
+    val id: String,
+    val name: String,
+    val description: String?,
+    val price: String,
+    val image_url: String?,
+    val category: String,
+    val available: Boolean,
+    val total_sold: Int
+)
+
 data class CreateMenuItemRequest(
     val name: String,
     val description: String,
