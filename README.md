@@ -4,7 +4,7 @@
 
 - Software mobile de delivery interno para gestão/controle de pedidos dos usuários do hotel, permitindo que os hóspedes realizem a solicitação de comidas, bebidas e outros serviços através de um QRCode que identifica o quarto e, respectivamente, o usuário solicitante.
 
-> 🚧 **Status:** Em desenvolvimento — **62% dos requisitos concluídos (48 de 77)**
+> 🚧 **Status:** Em desenvolvimento
 
 ## Estrutura do Repositório
 
@@ -57,6 +57,7 @@
 #### Equipe (funcionário/administrador)
 
 - [x] Login da equipe com bloqueio de hóspedes (`member`)
+- [x] Área administrativa com menu lateral (sidebar), logout e navegação entre telas
 - [x] Cadastro de quartos
 - [x] Cadastro de hóspedes com geração de QRCode
 - [x] Listagem de hóspedes ativos (API)
@@ -71,21 +72,20 @@
 - [x] Troca de cargo de usuário (API, somente admin)
 - [ ] Troca de cargo de usuário pelo app
 - [ ] Desabilitar usuário (campo `active` ainda não existe no banco)
-- [x] Listagem de todos os pedidos (API)
-- [ ] Listagem de pedidos no app
-- [x] Atualização de status de pedido (API)
-- [ ] Atualização de status de pedido pelo app
-- [x] Dashboard com totais do dia e do mês (API)
-- [ ] Dashboard no app
-- [ ] Gerenciamento de categorias (categorias são enum fixo no banco)
-- [ ] O administrador deve poder deletar categorias
+- [x] Listagem de todos os pedidos (API e app, com filtro por status e paginação)
+- [x] Detalhe do pedido na área admin, com dados reais (API e app)
+- [x] Atualização de status de pedido (API e app)
+- [x] Dashboard com totais do dia e do mês (API e app, com pendentes, preparo, entregues hoje, itens e volume semanal)
+- [x] Gerenciamento de categorias (API: tabela com listar, criar, editar, ativar/desativar e excluir sem itens vinculados)
+- [ ] Gerenciamento de categorias pelo app (tela de Categorias)
+- [ ] O administrador deve poder deletar categorias pelo app
 
 #### Permissões
 
 - [x] Cargos: `member`, `employee` e `admin`
 - [x] Hóspede (`member`) não acessa a área da equipe
 - [x] Funcionário (`employee`) não cria funcionários nem administradores
-- [x] Somente administrador troca cargos e exclui itens do cardápio
+- [x] Somente administrador troca cargos e exclui itens do cardápio e categorias
 
 ### Requisitos Não-Funcionais (RNF)
 
@@ -107,15 +107,15 @@
 ### Regras de Negócio (RN)
 
 - [x] O usuário cadastrado pela equipe não pode se cadastrar com e-mail duplicado
-- [ ] O administrador não deve poder cadastrar categorias com o mesmo título
-- [ ] O administrador não deve poder deletar uma categoria com gastos vinculados
+- [x] O administrador não pode cadastrar categorias com o mesmo nome (comparação sem diferenciar maiúsculas)
+- [x] O administrador não pode excluir uma categoria com itens vinculados (desative-a)
 - [ ] O token de reset de senha deve expirar em 15 minutos e só pode ser usado uma vez
 - [ ] O usuário que solicitou renovação de senha não pode cadastrar a mesma senha novamente
 - [x] Os usuários, por padrão, recebem o cargo (permissão) de "membro"
 - [x] O usuário não pode visualizar pedidos de outros hóspedes
 - [x] O administrador pode visualizar todos os usuários
 - [ ] Ao deletar uma conta, todos os pedidos vinculados devem ser deletados em cascata
-- [x] Itens indisponíveis não aparecem no cardápio do hóspede
+- [x] Itens de categorias desativadas e itens indisponíveis não aparecem no cardápio do hóspede
 - [x] O preço do pedido é sempre obtido do banco, nunca do cliente
 - [x] Pedidos só podem ser cancelados pelo hóspede enquanto estiverem pendentes
 
@@ -133,7 +133,7 @@
 - [x] MenuItems
 - [x] Orders
 - [x] OrderItems
-- [ ] Categories (hoje é enum: `pratos`, `bebidas`, `sobremesas`)
+- [x] Categories (tabela, com `name` único e `active`)
 - [ ] Payments
 - [ ] RefreshTokens
 - [ ] PasswordResetTokens
@@ -142,24 +142,28 @@
 ### Relacionamentos
 
 - [x] Um hóspede possui um quarto e vários pedidos
-- [ ] Uma categoria pode possuir várias refeições (categoria é enum, não tabela)
+- [x] Uma categoria pode possuir várias refeições
 - [x] Uma refeição pertence a uma categoria
 - [x] Um pedido possui vários itens
 
-
 ## Pendências Gerais
 
+### Concluído
+
 - [x] Etapa 2: endpoint `GET /menu/top` (Top Mais Pedidos, últimos 30 dias)
-- [x] Etapa 3: cardápio do hóspede no padrão do Figma (categorias em português, busca, Top Mais Pedidos, paginação)
+- [x] Etapa 3: cardápio do hóspede no padrão do Figma (categorias, busca, Top Mais Pedidos, paginação)
 - [x] Etapa 4: pedidos do hóspede (lista, detalhe com linha do tempo e cancelamento), em API e app
-- [ ] Etapa 5: dashboard administrativo (API ampliada com pendentes, preparo, entregues hoje, itens e volume semanal; app no layout do Figma)
-- [ ] Pedidos administrativos no app (lista, filtros e atualização de status)
+- [x] Etapa 5-0: categorias em tabela, com CRUD na API e seed inicial (pratos, bebidas, sobremesas)
+- [x] Etapa 5A: área administrativa com sidebar, dashboard e pedidos (lista, detalhe e status), em API e app
+
+### Pendente
+
+- [ ] Etapa 5B: cardápio admin (criar, editar, disponibilidade e exclusão) e categorias no app
+- [ ] Ícone do app com o logo do NAPORTA (hoje usa o ícone padrão do Android)
 - [ ] Checkout de hóspede pelo app
-- [ ] Edição de itens do cardápio pelo app
 - [ ] Troca de cargo e desabilitação de usuário pelo app
 - [ ] Leitura do QRCode pela câmera
 - [ ] Quantidade de refeições e valor gasto no app do hóspede
-- [ ] Gerenciamento de categorias
 - [ ] Gateway de pagamento
 - [ ] Chatbot com IA
 - [ ] Refresh token
@@ -167,6 +171,7 @@
 - [ ] Testes unitários (cobertura de 70%)
 - [ ] Auditoria e logs
 - [ ] Redefinição de senha
+- [ ] Conexão com a API via Wi-Fi em aparelho físico
 
 ## Comandos para Iniciar o Projeto
 
@@ -181,13 +186,14 @@
 - `pnpm run build` — gerar o build do projeto
 - `pnpm run lint` — corrigir o código com o lint
 - `pnpm create-admin` — criar ou promover o usuário administrador (lê `ADMIN_EMAIL` e `ADMIN_PASSWORD` do `.env`)
+- `pnpm seed:categories` — criar as categorias iniciais (pratos, bebidas, sobremesas)
 
 #### Testes
 
-- [ ] `pnpm test` — executar os testes uma vez
-- [ ] `pnpm test:watch` — executar os testes em modo watch
-- [ ] `pnpm test:coverage` — executar os testes com cobertura
-- [ ] `pnpm test:ui` — abrir a interface visual dos testes
+- `pnpm test` — executar os testes uma vez
+- `pnpm test:watch` — executar os testes em modo watch
+- `pnpm test:coverage` — executar os testes com cobertura
+- `pnpm test:ui` — abrir a interface visual dos testes
 
 #### Banco de Dados
 
@@ -195,8 +201,8 @@
 
 #### Qualidade de Código
 
-- [ ] `pnpm lint:fix` — corrigir problemas de lint automaticamente
-- [ ] `pnpm format` — formatar o código com Prettier
+- `pnpm lint:fix` — corrigir problemas de lint automaticamente
+- `pnpm format` — formatar o código com Prettier
 
 ### Mobile (Android)
 
