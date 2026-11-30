@@ -121,3 +121,37 @@ data class GuestOrderResponse(
     val created_at: String,
     val items: List<GuestOrderItemResponse>
 )
+
+data class AdminOrderGuestResponse(
+    val id: String,
+    val name: String,
+    val room: RoomResponse
+)
+
+data class AdminOrderResponse(
+    val id: String,
+    val status: String,
+    val created_at: String,
+    val guest: AdminOrderGuestResponse,
+    val items: List<GuestOrderItemResponse>
+)
+
+data class UpdateOrderStatusRequest(
+    val status: String
+)
+
+// --- Dashboard ---
+data class DashboardPeriodResponse(val orders: Int, val meals: Int, val revenue: Double)
+
+data class WeeklyVolumeResponse(val label: String, val date: String, val orders: Int)
+
+data class DashboardResponse(
+    val today: DashboardPeriodResponse,
+    val month: DashboardPeriodResponse,
+    val monthMealsByCategory: Map<String, Int>,
+    val pendingOrders: Int,
+    val preparingOrders: Int,
+    val deliveredToday: Int,
+    val availableMenuItems: Int,
+    val weeklyVolume: List<WeeklyVolumeResponse>
+)

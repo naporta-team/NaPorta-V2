@@ -98,4 +98,31 @@ interface ApiService {
         @Path("id") orderId: String,
         @Header("X-Guest-Token") guestToken: String
     ): Response<OrderResponse>
+
+    // Dashboard (equipe)
+    @GET("dashboard")
+    suspend fun getDashboard(
+        @Header("Authorization") bearer: String
+    ): Response<DashboardResponse>
+
+    // Orders (equipe)
+    @GET("orders")
+    suspend fun getAdminOrders(
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int,
+        @Query("status") status: String? = null
+    ): Response<PaginatedResponse<AdminOrderResponse>>
+
+    @GET("orders/{id}")
+    suspend fun getAdminOrderDetail(
+        @Path("id") orderId: String,
+        @Header("Authorization") bearer: String
+    ): Response<AdminOrderResponse>
+
+    @PATCH("orders/{id}/status")
+    suspend fun updateOrderStatus(
+        @Path("id") orderId: String,
+        @Header("Authorization") bearer: String,
+        @Body body: UpdateOrderStatusRequest
+    ): Response<OrderResponse>
 }
