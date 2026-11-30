@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="#FFFFFF"
+    android:orientation="vertical">
 
     <include
         android:id="@+id/includeHeader"
@@ -15,7 +14,7 @@
         android:layout_height="1dp"
         android:background="#E6E8EC" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -57,48 +56,80 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/chipAll"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:background="@drawable/bg_chip_active"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
                         android:text="Todos"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/chipPending"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_chip_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
                         android:text="Pendentes"
                         android:textColor="#172033"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/chipPreparing"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_chip_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
                         android:text="Em preparo"
                         android:textColor="#172033"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/chipDelivered"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_chip_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="20dp"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
                         android:text="Entregues"
+                        android:textColor="#172033"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chipCancelled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_chip_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="20dp"
+                        android:text="Cancelados"
                         android:textColor="#172033"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -106,316 +137,68 @@
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/txtCount"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E2E5EA"
-                app:strokeWidth="1dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtOrderId1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="#00023"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtOrderInfo1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderId1"
-                        android:layout_marginTop="4dp"
-                        android:text="Hoje • 12:42 • quarto 101"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtOrderPrice1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderInfo1"
-                        android:layout_marginTop="12dp"
-                        android:text="R$ 29,90"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_right"
-                        app:tint="#7C8492" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtOrderPrice1"
-                        android:background="@drawable/bg_status_pending"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="Pendente"
-                        android:textColor="#B25E00"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E2E5EA"
-                app:strokeWidth="1dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtOrderId2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="#00022"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtOrderInfo2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderId2"
-                        android:layout_marginTop="4dp"
-                        android:text="Hoje • 12:35 • quarto 102"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtOrderPrice2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderInfo2"
-                        android:layout_marginTop="12dp"
-                        android:text="R$ 29,90"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_right"
-                        app:tint="#7C8492" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtOrderPrice2"
-                        android:background="@drawable/bg_status_preparing"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="Em preparo"
-                        android:textColor="#2F6BFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E2E5EA"
-                app:strokeWidth="1dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtOrderId3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="#00021"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtOrderInfo3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderId3"
-                        android:layout_marginTop="4dp"
-                        android:text="Hoje • 12:20 • quarto 103"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtOrderPrice3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtOrderInfo3"
-                        android:layout_marginTop="12dp"
-                        android:text="R$ 29,90"
-                        android:textColor="#172033"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_right"
-                        app:tint="#7C8492" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtOrderPrice3"
-                        android:background="@drawable/bg_status_delivered"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="Entregue"
-                        android:textColor="#00A859"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:layout_marginTop="14dp"
+                android:textColor="#7C8492"
+                android:textSize="12sp" />
 
             <LinearLayout
+                android:id="@+id/layoutStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingTop="48dp"
+                android:paddingEnd="24dp"
+                android:paddingBottom="48dp"
+                android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/txtStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1–3 de 98 pedidos hoje"
-                    android:textColor="#7C8492"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:gravity="center"
-                    android:orientation="horizontal">
+                    android:textColor="#7C8492"
+                    android:textSize="14sp" />
 
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="«"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="‹"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_active"
-                        android:gravity="center"
-                        android:text="1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="2"
-                        android:textColor="#172033"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="›"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="»"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/btnRetry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_chip_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Tentar novamente"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerOrders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#F8F9FA"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E2E5EA"
-                app:strokeWidth="1dp"/>
+                android:layout_marginTop="10dp"
+                android:nestedScrollingEnabled="false" />
+
+            <LinearLayout
+                android:id="@+id/layoutPageButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal" />
 
         </LinearLayout>
-    </ScrollView>
-
-    <include
-        android:id="@+id/includeFooter"
-        layout="@layout/view_footer" />
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>
