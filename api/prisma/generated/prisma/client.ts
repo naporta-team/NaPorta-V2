@@ -57,6 +57,11 @@ export type Room = Prisma.RoomModel
  */
 export type Guest = Prisma.GuestModel
 /**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
  * Model MenuItem
  * 
  */

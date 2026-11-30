@@ -21,7 +21,6 @@ declare module "@fastify/jwt" {
 export const app = fastify();
 
 const PAGE_SIZE = 15;
-const MENU_CATEGORIES = ["pratos", "bebidas", "sobremesas"] as const;
 
 class AppError extends Error {
   statusCode: number;
@@ -32,7 +31,51 @@ class AppError extends Error {
   }
 }
 
-const menuCategorySchema = z.enum(MENU_CATEGORIES);
+function normalizeCategoryName(name: string) {
+  return name.trim().toLocaleLowerCase("pt-BR");
+}
+
+function serializeMenuItem(item: {
+  id: string;
+  name: string;
+  description: string | null;
+  price: unknown;
+  image_url: string | null;
+  category_id: string;
+  available: boolean;
+  category: { name: string };
+}) {
+  return {
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    price: item.price,
+    image_url: item.image_url,
+    category: item.category.name,
+    category_id: item.category_id,
+    available: item.available,
+  };
+}
+
+async function resolveActiveCategory(input: {
+  category_id?: string;
+  category?: string;
+}) {
+  const cat = input.category_id
+    ? await prisma.category.findUnique({ where: { id: input.category_id } })
+    : input.category
+      ? await prisma.category.findUnique({
+          where: { name: normalizeCategoryName(input.category) },
+        })
+      : null;
+
+  if (!cat || !cat.active) {
+    throw new AppError(400, "Categoria inválida ou inativa.");
+  }
+  return cat;
+}
+
+const categoryNameSchema = z.string().trim().min(1);
 const roleSchema = z.enum(["member", "employee", "admin"]);
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 const paginationSchema = z.object({
@@ -326,34 +369,149 @@ app.patch<{ Params: { id: string } }>(
   },
 );
 
+// ---------- Categorias ----------
+
+app.get(
+  "/categories",
+  { preHandler: requireRole("employee", "admin") },
+  async (req: FastifyRequest, reply: FastifyReply) => {
+    const { page } = paginationSchema.parse(req.query);
+
+    const [categories, total] = await prisma.$transaction([
+      prisma.category.findMany({
+        orderBy: { name: "asc" },
+        include: { _count: { select: { menu_items: true } } },
+        ...paginate(page),
+      }),
+      prisma.category.count(),
+    ]);
+
+    const data = categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      active: c.active,
+      created_at: c.created_at,
+      item_count: c._count.menu_items,
+    }));
+
+    return reply.status(200).send(paginated(data, total, page));
+  },
+);
+
+const createCategorySchema = z.object({
+  name: categoryNameSchema,
+});
+
+app.post(
+  "/categories",
+  { preHandler: requireRole("employee", "admin") },
+  async (req: FastifyRequest, reply: FastifyReply) => {
+    const { name: rawName } = createCategorySchema.parse(req.body);
+    const name = normalizeCategoryName(rawName);
+
+    const existing = await prisma.category.findUnique({ where: { name } });
+    if (existing) {
+      throw new AppError(409, "Categoria já cadastrada.");
+    }
+
+    const category = await prisma.category.create({
+      data: { name },
+    });
+
+    return reply.status(201).send(category);
+  },
+);
+
+const updateCategorySchema = z.object({
+  name: categoryNameSchema.optional(),
+  active: z.boolean().optional(),
+});
+
+app.patch<{ Params: { id: string } }>(
+  "/categories/:id",
+  { preHandler: requireRole("employee", "admin") },
+  async (req, reply) => {
+    const { name: rawName, active } = updateCategorySchema.parse(req.body);
+
+    let normalizedName: string | undefined;
+    if (rawName !== undefined) {
+      normalizedName = normalizeCategoryName(rawName);
+      const conflict = await prisma.category.findFirst({
+        where: { name: normalizedName, id: { not: req.params.id } },
+      });
+      if (conflict) {
+        throw new AppError(409, "Categoria já cadastrada.");
+      }
+    }
+
+    const category = await prisma.category.update({
+      where: { id: req.params.id },
+      data: {
+        ...(normalizedName !== undefined ? { name: normalizedName } : {}),
+        ...(active !== undefined ? { active } : {}),
+      },
+    });
+
+    return reply.status(200).send(category);
+  },
+);
+
+app.delete<{ Params: { id: string } }>(
+  "/categories/:id",
+  { preHandler: requireRole("admin") },
+  async (req, reply) => {
+    const itemCount = await prisma.menuItem.count({
+      where: { category_id: req.params.id },
+    });
+    if (itemCount > 0) {
+      throw new AppError(
+        409,
+        "Categoria possui itens vinculados. Desative-a em vez de excluir.",
+      );
+    }
+
+    await prisma.category.delete({ where: { id: req.params.id } });
+    return reply.status(204).send();
+  },
+);
+
 // ---------- Cardápio ----------
 
 const menuQuerySchema = paginationSchema.extend({
-  category: menuCategorySchema.optional(),
+  category: categoryNameSchema.optional(),
 });
 
-// Público: só itens disponíveis
+// Público: só itens disponíveis com categoria ativa
 app.get("/menu", async (req: FastifyRequest, reply: FastifyReply) => {
   const { page, category } = menuQuerySchema.parse(req.query);
-  const where = { available: true, ...(category ? { category } : {}) };
+  const where = {
+    available: true,
+    category: {
+      active: true,
+      ...(category ? { name: normalizeCategoryName(category) } : {}),
+    },
+  };
 
-  const [data, total] = await prisma.$transaction([
+  const [items, total] = await prisma.$transaction([
     prisma.menuItem.findMany({
       where,
+      include: { category: true },
       orderBy: { name: "asc" },
       ...paginate(page),
     }),
     prisma.menuItem.count({ where }),
   ]);
 
-  return reply.status(200).send(paginated(data, total, page));
+  return reply
+    .status(200)
+    .send(paginated(items.map(serializeMenuItem), total, page));
 });
 
 const topMenuQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(10).default(2),
 });
 
-// Público: itens disponíveis mais pedidos nos últimos 30 dias
+// Público: itens disponíveis mais pedidos nos últimos 30 dias (categoria ativa)
 app.get("/menu/top", async (req: FastifyRequest, reply: FastifyReply) => {
   const { limit } = topMenuQuerySchema.parse(req.query);
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -383,18 +541,14 @@ app.get("/menu/top", async (req: FastifyRequest, reply: FastifyReply) => {
     where: {
       id: { in: grouped.map((g) => g.menu_item_id) },
       available: true,
+      category: { active: true },
     },
+    include: { category: true },
   });
 
   const topItems = menuItems
     .map((item) => ({
-      id: item.id,
-      name: item.name,
-      description: item.description,
-      price: item.price,
-      image_url: item.image_url,
-      category: item.category,
-      available: item.available,
+      ...serializeMenuItem(item),
       total_sold: totalSoldById.get(item.id) ?? 0,
     }))
     .sort((a, b) => b.total_sold - a.total_sold || a.name.localeCompare(b.name, "pt-BR"))
@@ -410,29 +564,42 @@ app.get(
   async (req: FastifyRequest, reply: FastifyReply) => {
     const { page } = paginationSchema.parse(req.query);
 
-    const [data, total] = await prisma.$transaction([
-      prisma.menuItem.findMany({ orderBy: { name: "asc" }, ...paginate(page) }),
+    const [items, total] = await prisma.$transaction([
+      prisma.menuItem.findMany({
+        include: { category: true },
+        orderBy: { name: "asc" },
+        ...paginate(page),
+      }),
       prisma.menuItem.count(),
     ]);
 
-    return reply.status(200).send(paginated(data, total, page));
+    return reply
+      .status(200)
+      .send(paginated(items.map(serializeMenuItem), total, page));
   },
 );
 
-const createMenuItemSchema = z.object({
-  name: z.string().trim().min(1),
-  description: z.string().nullish(),
-  price: z.number().positive(),
-  image_url: z.union([z.url(), z.literal("")]).nullish(),
-  category: menuCategorySchema,
-});
+const createMenuItemSchema = z
+  .object({
+    name: z.string().trim().min(1),
+    description: z.string().nullish(),
+    price: z.number().positive(),
+    image_url: z.union([z.url(), z.literal("")]).nullish(),
+    category_id: z.uuid().optional(),
+    category: categoryNameSchema.optional(),
+  })
+  .refine((d) => Boolean(d.category_id || d.category), {
+    message: "Informe category_id ou category.",
+  });
 
 app.post(
   "/menu",
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
-    const { name, description, price, image_url, category } =
+    const { name, description, price, image_url, category_id, category } =
       createMenuItemSchema.parse(req.body);
+
+    const cat = await resolveActiveCategory({ category_id, category });
 
     const item = await prisma.menuItem.create({
       data: {
@@ -440,12 +607,13 @@ app.post(
         description: description ?? "",
         price,
         image_url: image_url ?? "",
-        category,
+        category_id: cat.id,
         available: true,
       },
+      include: { category: true },
     });
 
-    return reply.status(201).send(item);
+    return reply.status(201).send(serializeMenuItem(item));
   },
 );
 
@@ -454,7 +622,8 @@ const updateMenuItemSchema = z.object({
   description: z.string().nullish(),
   price: z.number().positive().optional(),
   image_url: z.union([z.url(), z.literal("")]).nullish(),
-  category: menuCategorySchema.optional(),
+  category_id: z.uuid().optional(),
+  category: categoryNameSchema.optional(),
   available: z.boolean().optional(),
 });
 
@@ -462,11 +631,18 @@ app.patch<{ Params: { id: string } }>(
   "/menu/:id",
   { preHandler: requireRole("employee", "admin") },
   async (req, reply) => {
-    const { description, image_url, ...rest } = updateMenuItemSchema.parse(req.body);
+    const { description, image_url, category_id, category, ...rest } =
+      updateMenuItemSchema.parse(req.body);
+
+    const resolvedCategory =
+      category_id !== undefined || category !== undefined
+        ? await resolveActiveCategory({ category_id, category })
+        : null;
 
     // Só altera o que foi enviado; null vira string vazia
     const data = {
       ...rest,
+      ...(resolvedCategory ? { category_id: resolvedCategory.id } : {}),
       ...(description !== undefined ? { description: description ?? "" } : {}),
       ...(image_url !== undefined ? { image_url: image_url ?? "" } : {}),
     };
@@ -474,9 +650,10 @@ app.patch<{ Params: { id: string } }>(
     const item = await prisma.menuItem.update({
       where: { id: req.params.id },
       data,
+      include: { category: true },
     });
 
-    return reply.status(200).send(item);
+    return reply.status(200).send(serializeMenuItem(item));
   },
 );
 
@@ -514,15 +691,25 @@ app.get<{ Params: { guest_id: string } }>(
     const { page } = paginationSchema.parse(req.query);
     const where = { guest_id };
 
-    const [data, total] = await prisma.$transaction([
+    const [orders, total] = await prisma.$transaction([
       prisma.order.findMany({
         where,
-        include: { items: { include: { menu_item: true } } },
+        include: {
+          items: { include: { menu_item: { include: { category: true } } } },
+        },
         orderBy: { created_at: "desc" },
         ...paginate(page),
       }),
       prisma.order.count({ where }),
     ]);
+
+    const data = orders.map((o) => ({
+      ...o,
+      items: o.items.map((i) => ({
+        ...i,
+        menu_item: serializeMenuItem(i.menu_item),
+      })),
+    }));
 
     return reply.status(200).send(paginated(data, total, page));
   },
@@ -562,10 +749,18 @@ app.post("/orders", async (req: FastifyRequest, reply: FastifyReply) => {
         })),
       },
     },
-    include: { items: { include: { menu_item: true } } },
+    include: {
+      items: { include: { menu_item: { include: { category: true } } } },
+    },
   });
 
-  return reply.status(201).send(order);
+  return reply.status(201).send({
+    ...order,
+    items: order.items.map((i) => ({
+      ...i,
+      menu_item: serializeMenuItem(i.menu_item),
+    })),
+  });
 });
 
 // Equipe: todos os pedidos
@@ -575,17 +770,25 @@ app.get(
   async (req: FastifyRequest, reply: FastifyReply) => {
     const { page } = paginationSchema.parse(req.query);
 
-    const [data, total] = await prisma.$transaction([
+    const [orders, total] = await prisma.$transaction([
       prisma.order.findMany({
         include: {
           guest: { include: { room: true } },
-          items: { include: { menu_item: true } },
+          items: { include: { menu_item: { include: { category: true } } } },
         },
         orderBy: { created_at: "desc" },
         ...paginate(page),
       }),
       prisma.order.count(),
     ]);
+
+    const data = orders.map((o) => ({
+      ...o,
+      items: o.items.map((i) => ({
+        ...i,
+        menu_item: serializeMenuItem(i.menu_item),
+      })),
+    }));
 
     return reply.status(200).send(paginated(data, total, page));
   },
@@ -655,7 +858,9 @@ app.get(
         created_at: { gte: startOfMonth },
         status: { not: "cancelled" },
       },
-      include: { items: { include: { menu_item: true } } },
+      include: {
+        items: { include: { menu_item: { include: { category: true } } } },
+      },
     });
 
     const summary = {
@@ -682,7 +887,7 @@ app.get(
       }
 
       for (const item of order.items) {
-        const category = item.menu_item.category;
+        const category = item.menu_item.category.name;
         summary.monthMealsByCategory[category] =
           (summary.monthMealsByCategory[category] ?? 0) + item.quantity;
       }

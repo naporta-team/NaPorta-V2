@@ -7,7 +7,8 @@
     "start:dev": "tsx --watch src/server.ts",
     "start": "node build/server.js",
     "build": "tsup src/server.ts --format cjs --clean --out-dir build",
-    "seed:admin": "tsx --env-file=.env src/seed/create-admin.ts"
+    "seed:admin": "tsx --env-file=.env src/seed/create-admin.ts",
+    "seed:categories": "tsx --env-file=.env src/scripts/seed-categories.ts"
   },
   "keywords": [],
   "author": "",

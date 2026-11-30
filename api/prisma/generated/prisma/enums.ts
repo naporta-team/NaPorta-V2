@@ -26,12 +26,3 @@ export const OrderStatus = {
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
-
-
-export const MenuItemCategory = {
-  pratos: 'pratos',
-  bebidas: 'bebidas',
-  sobremesas: 'sobremesas'
-} as const
-
-export type MenuItemCategory = (typeof MenuItemCategory)[keyof typeof MenuItemCategory]
