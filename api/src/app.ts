@@ -610,6 +610,36 @@ app.patch<{ Params: { id: string } }>(
   },
 );
 
+// Hóspede: cancela o próprio pedido somente se ainda estiver pending
+app.patch<{ Params: { id: string } }>(
+  "/orders/:id/cancel",
+  async (req, reply) => {
+    const order = await prisma.order.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!order) {
+      throw new AppError(404, "Pedido não encontrado.");
+    }
+
+    await assertGuestAccess(req.headers["x-guest-token"], order.guest_id);
+
+    const result = await prisma.order.updateMany({
+      where: { id: order.id, status: "pending" },
+      data: { status: "cancelled" },
+    });
+    if (result.count === 0) {
+      throw new AppError(409, "Só é possível cancelar pedidos pendentes.");
+    }
+
+    const updated = await prisma.order.findUnique({
+      where: { id: order.id },
+      select: { id: true, status: true, created_at: true, guest_id: true },
+    });
+
+    return reply.status(200).send(updated);
+  },
+);
+
 // ---------- Dashboard ----------
 
 app.get(
