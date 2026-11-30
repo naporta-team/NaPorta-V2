@@ -2,6 +2,7 @@ package com.example.naporta.network
 
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -76,8 +77,47 @@ interface ApiService {
     @POST("menu")
     suspend fun createMenuItem(
         @Header("Authorization") bearer: String,
-        @Body body: CreateMenuItemRequest
+        @Body body: MenuItemRequest
     ): Response<MenuItemResponse>
+
+    @PATCH("menu/{id}")
+    suspend fun updateMenuItem(
+        @Path("id") id: String,
+        @Header("Authorization") bearer: String,
+        @Body body: MenuItemRequest
+    ): Response<MenuItemResponse>
+
+    @DELETE("menu/{id}")
+    suspend fun deleteMenuItem(
+        @Path("id") id: String,
+        @Header("Authorization") bearer: String
+    ): Response<Unit>
+
+    // Categories (equipe)
+    @GET("categories")
+    suspend fun getCategories(
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int
+    ): Response<PaginatedResponse<CategoryResponse>>
+
+    @POST("categories")
+    suspend fun createCategory(
+        @Header("Authorization") bearer: String,
+        @Body body: CreateCategoryRequest
+    ): Response<CategoryResponse>
+
+    @PATCH("categories/{id}")
+    suspend fun updateCategory(
+        @Path("id") id: String,
+        @Header("Authorization") bearer: String,
+        @Body body: UpdateCategoryRequest
+    ): Response<CategoryResponse>
+
+    @DELETE("categories/{id}")
+    suspend fun deleteCategory(
+        @Path("id") id: String,
+        @Header("Authorization") bearer: String
+    ): Response<Unit>
 
     // Orders (hóspede: precisa do token do QR no header)
     @GET("orders/{guest_id}")

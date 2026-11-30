@@ -67,16 +67,52 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/txtMenuItemStatus"
+        <LinearLayout
+            android:id="@+id/layoutRightMenu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:gravity="end|center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtMenuItemStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/btnEditMenuItem"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Editar item"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_edit"
+                    app:tint="#7C8492" />
+
+                <ImageView
+                    android:id="@+id/btnDeleteMenuItem"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Excluir item"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_delete"
+                    app:tint="#D92D20" />
+            </LinearLayout>
+        </LinearLayout>
 
     </RelativeLayout>
 

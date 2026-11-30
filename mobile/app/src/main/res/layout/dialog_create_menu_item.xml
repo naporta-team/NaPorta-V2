@@ -41,13 +41,31 @@
         android:inputType="textUri"
         android:textSize="15sp" />
 
-    <EditText
-        android:id="@+id/etMenuCategory"
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Categoria"
+        android:textColor="#7C8492"
+        android:textSize="12sp" />
+
+    <Spinner
+        android:id="@+id/spinnerMenuCategory"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_marginTop="8dp"
-        android:hint="Categoria (breakfast/lunch/dinner/drinks/snacks)"
-        android:inputType="text"
-        android:textSize="15sp" />
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_chip_inactive"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchMenuAvailable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:checked="true"
+        android:text="Disponível no cardápio"
+        android:textColor="#172033"
+        android:textSize="14sp" />
 
 </LinearLayout>

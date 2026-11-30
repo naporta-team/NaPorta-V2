@@ -65,6 +65,24 @@
                 android:layout_marginTop="20dp"
                 android:nestedScrollingEnabled="false" />
 
+            <TextView
+                android:id="@+id/txtMenuCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:textColor="#7C8492"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/layoutPageButtons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:orientation="horizontal" />
+
         </LinearLayout>
     </ScrollView>
 

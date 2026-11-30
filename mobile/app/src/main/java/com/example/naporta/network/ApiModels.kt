@@ -69,6 +69,7 @@ data class MenuItemResponse(
     val price: String,          // Decimal vem como string
     val image_url: String?,
     val category: String,
+    val category_id: String? = null,
     val available: Boolean
 )
 
@@ -89,6 +90,33 @@ data class CreateMenuItemRequest(
     val price: Double,
     val image_url: String,
     val category: String
+)
+
+data class MenuItemRequest(
+    val name: String,
+    val description: String,
+    val price: Double,
+    val image_url: String,
+    val category_id: String,
+    val available: Boolean = true
+)
+
+// --- Category ---
+data class CategoryResponse(
+    val id: String,
+    val name: String,
+    val active: Boolean,
+    val created_at: String,
+    val item_count: Int = 0
+)
+
+data class CreateCategoryRequest(
+    val name: String
+)
+
+data class UpdateCategoryRequest(
+    val name: String? = null,
+    val active: Boolean? = null
 )
 
 // --- Order ---

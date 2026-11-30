@@ -136,7 +136,9 @@ open class BaseAdminActivity : AppCompatActivity() {
         }
         drawer.findViewById<LinearLayout>(R.id.itemCategorias)?.setOnClickListener {
             drawer.closeDrawer(GravityCompat.START)
-            Toast.makeText(this, "Em breve.", Toast.LENGTH_SHORT).show()
+            if (this !is AdminCategoriesActivity) {
+                startActivity(Intent(this, AdminCategoriesActivity::class.java))
+            }
         }
 
         val activeItem = when (this) {
@@ -144,6 +146,7 @@ open class BaseAdminActivity : AppCompatActivity() {
             is AdminOrdersActivity -> R.id.itemPedidos
             is AdminUsersActivity -> R.id.itemUsuarios
             is AdminMenuActivity -> R.id.itemCardapio
+            is AdminCategoriesActivity -> R.id.itemCategorias
             else -> null
         }
         activeItem?.let { activateSidebarItem(drawer, it) }

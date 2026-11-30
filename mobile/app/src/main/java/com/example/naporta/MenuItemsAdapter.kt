@@ -11,7 +11,10 @@ import com.example.naporta.network.MenuItemResponse
 import java.text.NumberFormat
 import java.util.Locale
 
-class MenuItemsAdapter : RecyclerView.Adapter<MenuItemsAdapter.VH>() {
+class MenuItemsAdapter(
+    private val onEdit: (MenuItemResponse) -> Unit,
+    private val onDelete: (MenuItemResponse) -> Unit
+) : RecyclerView.Adapter<MenuItemsAdapter.VH>() {
 
     private var items: List<MenuItemResponse> = emptyList()
 
@@ -24,7 +27,7 @@ class MenuItemsAdapter : RecyclerView.Adapter<MenuItemsAdapter.VH>() {
         LayoutInflater.from(parent.context).inflate(R.layout.item_menu_admin, parent, false)
     )
 
-    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(items[position])
+    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(items[position], onEdit, onDelete)
     override fun getItemCount() = items.size
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -33,10 +36,16 @@ class MenuItemsAdapter : RecyclerView.Adapter<MenuItemsAdapter.VH>() {
         private val txtCategory = view.findViewById<TextView>(R.id.txtMenuItemCategory)
         private val txtPrice = view.findViewById<TextView>(R.id.txtMenuItemPrice)
         private val txtStatus = view.findViewById<TextView>(R.id.txtMenuItemStatus)
+        private val btnEdit = view.findViewById<View>(R.id.btnEditMenuItem)
+        private val btnDelete = view.findViewById<View>(R.id.btnDeleteMenuItem)
 
-        fun bind(item: MenuItemResponse) {
+        fun bind(
+            item: MenuItemResponse,
+            onEdit: (MenuItemResponse) -> Unit,
+            onDelete: (MenuItemResponse) -> Unit
+        ) {
             txtName.text = item.name
-            txtCategory.text = item.category
+            txtCategory.text = item.category.replaceFirstChar { it.uppercase() }
             txtPrice.text = NumberFormat.getCurrencyInstance(Locale("pt", "BR"))
                 .format(item.price.toDoubleOrNull() ?: 0.0)
 
@@ -56,6 +65,10 @@ class MenuItemsAdapter : RecyclerView.Adapter<MenuItemsAdapter.VH>() {
                 .error(R.drawable.img_hamburguer)
                 .centerCrop()
                 .into(img)
+
+            itemView.setOnClickListener { onEdit(item) }
+            btnEdit.setOnClickListener { onEdit(item) }
+            btnDelete.setOnClickListener { onDelete(item) }
         }
     }
 }
