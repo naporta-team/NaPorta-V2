@@ -66,6 +66,12 @@ class MenuActivity : BaseActivity() {
     private lateinit var btnRetry: TextView
     private lateinit var btnClearSearch: View
 
+    override fun onResume() {
+        super.onResume()
+        loadTopMenu()
+        loadMenu()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_menu)
