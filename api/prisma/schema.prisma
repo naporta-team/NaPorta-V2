@@ -25,12 +25,6 @@ enum OrderStatus {
   cancelled
 }
 
-enum MenuItemCategory {
-  pratos
-  bebidas
-  sobremesas
-}
-
 model User {
   id String @id @default(uuid(7)) @db.Uuid
 
@@ -70,14 +64,27 @@ model Guest {
   @@map("guests")
 }
 
+model Category {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  name       String   @unique
+  active     Boolean  @default(true)
+  created_at DateTime @default(now())
+
+  menu_items MenuItem[]
+
+  @@map("categories")
+}
+
 model MenuItem {
-  id          String           @id @default(uuid(7)) @db.Uuid
+  id          String  @id @default(uuid(7)) @db.Uuid
   name        String
   description String?
-  price       Decimal          @db.Decimal(10, 2)
+  price       Decimal @db.Decimal(10, 2)
   image_url   String?
-  category    MenuItemCategory
-  available   Boolean          @default(true)
+  available   Boolean @default(true)
+
+  category_id String   @db.Uuid
+  category    Category @relation(fields: [category_id], references: [id])
 
   order_items OrderItem[]
 
