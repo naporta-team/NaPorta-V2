@@ -4,7 +4,7 @@
 
 - Software mobile de delivery interno para gestão/controle de pedidos dos usuários do hotel, permitindo que os hóspedes realizem a solicitação de comidas, bebidas e outros serviços através de um QRCode que identifica o quarto e, respectivamente, o usuário solicitante.
 
-> 🚧 **Status:** Em desenvolvimento
+> 🚧 **Status:** Em desenvolvimento — **62% dos requisitos concluídos (48 de 77)**
 
 ## Estrutura do Repositório
 
@@ -43,10 +43,10 @@
 - [x] O hóspede deve poder adicionar itens ao carrinho e realizar pedidos
 - [x] O hóspede não deve poder realizar um novo pedido enquanto houver um pedido em andamento
 - [ ] O hóspede deve poder realizar pedidos com pagamento pelo Gateway
-- [ ] O hóspede deve poder acompanhar o status dos seus pedidos
-- [ ] O hóspede deve poder cancelar um pedido pendente
+- [x] O hóspede deve poder acompanhar o status dos seus pedidos (lista e detalhe com linha do tempo)
+- [x] O hóspede deve poder cancelar um pedido pendente
 - [x] O hóspede deve poder visualizar suas informações de perfil (nome e quarto)
-- [ ] O hóspede deve poder visualizar o histórico de todas as suas despesas
+- [x] O hóspede deve poder visualizar o histórico de todas as suas despesas (pedidos com total)
 - [ ] O hóspede deve poder visualizar despesas agrupadas por data e valor
 - [ ] O hóspede deve poder visualizar a quantidade de despesas por categoria
 - [ ] O hóspede deve poder visualizar a quantidade de refeições registradas (total, dia e mês)
@@ -117,6 +117,7 @@
 - [ ] Ao deletar uma conta, todos os pedidos vinculados devem ser deletados em cascata
 - [x] Itens indisponíveis não aparecem no cardápio do hóspede
 - [x] O preço do pedido é sempre obtido do banco, nunca do cliente
+- [x] Pedidos só podem ser cancelados pelo hóspede enquanto estiverem pendentes
 
 ## Fluxograma de Desenvolvimento
 
@@ -144,6 +145,28 @@
 - [ ] Uma categoria pode possuir várias refeições (categoria é enum, não tabela)
 - [x] Uma refeição pertence a uma categoria
 - [x] Um pedido possui vários itens
+
+
+## Pendências Gerais
+
+- [x] Etapa 2: endpoint `GET /menu/top` (Top Mais Pedidos, últimos 30 dias)
+- [x] Etapa 3: cardápio do hóspede no padrão do Figma (categorias em português, busca, Top Mais Pedidos, paginação)
+- [x] Etapa 4: pedidos do hóspede (lista, detalhe com linha do tempo e cancelamento), em API e app
+- [ ] Etapa 5: dashboard administrativo (API ampliada com pendentes, preparo, entregues hoje, itens e volume semanal; app no layout do Figma)
+- [ ] Pedidos administrativos no app (lista, filtros e atualização de status)
+- [ ] Checkout de hóspede pelo app
+- [ ] Edição de itens do cardápio pelo app
+- [ ] Troca de cargo e desabilitação de usuário pelo app
+- [ ] Leitura do QRCode pela câmera
+- [ ] Quantidade de refeições e valor gasto no app do hóspede
+- [ ] Gerenciamento de categorias
+- [ ] Gateway de pagamento
+- [ ] Chatbot com IA
+- [ ] Refresh token
+- [ ] Redis para cache e rate limiting
+- [ ] Testes unitários (cobertura de 70%)
+- [ ] Auditoria e logs
+- [ ] Redefinição de senha
 
 ## Comandos para Iniciar o Projeto
 
@@ -181,21 +204,5 @@
   - Emulador: `http://10.0.2.2:3331/`
   - Aparelho físico via Wi-Fi: `http://IP_DO_PC:3331/` (pendente, ver abaixo)
 - [ ] Conexão com a API via Wi-Fi em aparelho físico (pendente)
-
-## Pendências Gerais
-
-- [x] Etapa 2 em andamento: endpoint `GET /menu/top` (Top Mais Pedidos, últimos 30 dias)
-- [ ] Tela de pedidos do hóspede (layout pronto no Figma, sem integração)
-- [ ] Tela de acompanhamento e cancelamento de pedido
-- [ ] Dashboard administrativo no app (layout pronto no Figma, sem integração)
-- [ ] Tela de pedidos administrativa (layout pronto no Figma, sem integração)
-- [ ] Gerenciamento de categorias
-- [ ] Refresh token
-- [ ] Redis para cache e rate limiting
-- [ ] Testes unitários (cobertura de 70%)
-- [ ] Gateway de pagamento
-- [ ] Auditoria e logs
-- [ ] Desabilitar usuário
-- [ ] Redefinição de senha
 
 ## Comandos de Desenvolvimento
