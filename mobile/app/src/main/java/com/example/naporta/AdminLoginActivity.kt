@@ -16,17 +16,21 @@ import java.io.IOException
 class AdminLoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_admin_login)
 
-        val etEmail = findViewById<EditText>(R.id.etEmail)
-        val etPassword = findViewById<EditText>(R.id.etPassword)
-        val btnEntrar = findViewById<View>(R.id.btnEntrar)
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_admin_login);
 
+        // componentes
+        val etEmail = findViewById<EditText>(R.id.etEmail);
+        val etPassword = findViewById<EditText>(R.id.etPassword);
+        val btnEntrar = findViewById<View>(R.id.btnEntrar);
+
+        // adiciona ação ao botão quando é clicado
         btnEntrar.setOnClickListener {
-            val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString()
+            val email = etEmail.text.toString().trim(); // remove espaço no começo/final e transoforma em string
+            val password = etPassword.text.toString(); // transforma em string
 
+            // verifica se não está vazio (email/password)
             if (email.isEmpty() || password.isEmpty()) {
                 showToast("Preencha e-mail e senha.")
                 return@setOnClickListener
@@ -66,6 +70,7 @@ class AdminLoginActivity : AppCompatActivity() {
         }
     }
 
+    // exibe mensagem ao usuário (acionado caso conexão não seja possível com a API)
     private fun showToast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
