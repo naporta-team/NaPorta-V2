@@ -8,7 +8,7 @@
 
     <include
         android:id="@+id/includeHeader"
-        layout="@layout/view_header" />
+        layout="@layout/view_header_admin" />
 
     <View
         android:layout_width="match_parent"
@@ -37,17 +37,22 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/txtGreeting"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Boa noite — aqui está o resumo da operação."
+                android:text="Bem-vindo — aqui está o resumo da operação."
                 android:textColor="#7C8492"
                 android:textSize="13sp" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPendingOrders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -92,10 +97,11 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/txtPendingOrders"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="24"
+                            android:text="—"
                             android:textColor="#172033"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -114,9 +120,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPreparingOrders"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -161,10 +171,11 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/txtPreparingOrders"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="10"
+                            android:text="—"
                             android:textColor="#172033"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -183,9 +194,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDeliveredToday"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -230,10 +245,11 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/txtDeliveredToday"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="64"
+                            android:text="—"
                             android:textColor="#172033"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -252,9 +268,13 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAvailableMenuItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -299,10 +319,11 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/txtAvailableMenuItems"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="16"
+                            android:text="—"
                             android:textColor="#172033"
                             android:textSize="22sp"
                             android:textStyle="bold" />
@@ -344,230 +365,56 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
+                    <!-- Bars built programmatically in AdminDashboardActivity -->
                     <LinearLayout
+                        android:id="@+id/layoutBarChart"
                         android:layout_width="match_parent"
                         android:layout_height="160dp"
                         android:layout_marginTop="20dp"
                         android:gravity="bottom"
                         android:orientation="horizontal"
-                        android:weightSum="7">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="24dp"
-                                android:background="@drawable/bg_bar_chart_inactive" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Seg"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="24dp"
-                                android:background="@drawable/bg_bar_chart_inactive" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Ter"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="24dp"
-                                android:background="@drawable/bg_bar_chart_inactive" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Qua"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="46dp"
-                                android:background="@drawable/bg_bar_chart_inactive" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Qui"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="24dp"
-                                android:background="@drawable/bg_bar_chart_inactive" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Sex"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="100dp"
-                                android:background="@drawable/bg_bar_chart_active" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Sab"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="bottom|center_horizontal"
-                            android:orientation="vertical">
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="80dp"
-                                android:background="@drawable/bg_bar_chart_active" />
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Dom"
-                                android:textColor="#7C8492"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-
-                    </LinearLayout>
+                        android:weightSum="7" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
+                android:id="@+id/layoutStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#F8F9FA"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E2E5EA"
-                app:strokeWidth="1dp">
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
 
-                <RelativeLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/txtStatus"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:gravity="center"
+                    android:textColor="#7C8492"
+                    android:textSize="14sp" />
 
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardAdminAvatar"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        app:cardBackgroundColor="#2F6BFF"
-                        app:cardCornerRadius="22dp"
-                        app:cardElevation="0dp"
-                        app:strokeWidth="0dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="FS"
-                            android:textColor="#FFFFFF"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="12dp"
-                        android:layout_toEndOf="@id/cardAdminAvatar"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Fulano Silva"
-                            android:textColor="#172033"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Administrador"
-                            android:textColor="#7C8492"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_logout"
-                        app:tint="#FF3B30" />
-
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:id="@+id/btnRetry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_chip_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="Tentar novamente"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
-
-    <include
-        android:id="@+id/includeFooter"
-        layout="@layout/view_footer" />
 
 </LinearLayout>
