@@ -46,7 +46,11 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, MyOrdersActivity::class.java))
         }
         setupCard(R.id.cardAdmin, "Área admin", "Acesso restrito", R.drawable.ic_shield) {
-            startActivity(Intent(this, AdminLoginActivity::class.java))
+            val target = if (!SessionManager.getAdminJwt(this).isNullOrBlank())
+                AdminDashboardActivity::class.java
+            else
+                AdminLoginActivity::class.java
+            startActivity(Intent(this, target))
         }
         setupCard(R.id.cardProfile, "Meu perfil", "Informações pessoais", R.drawable.ic_profile) {
             startActivity(Intent(this, GuestProfileActivity::class.java))

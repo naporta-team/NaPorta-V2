@@ -40,7 +40,7 @@ open class BaseAdminActivity : AppCompatActivity() {
             Intent(this, AdminLoginActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
-        finish()
+        finishAffinity()
     }
 
     private fun resolveAdminInfo(): Triple<String, String, String> {

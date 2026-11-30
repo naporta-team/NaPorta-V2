@@ -5,7 +5,9 @@
     android:orientation="vertical"
     android:background="#FFFFFF">
 
-    <include layout="@layout/view_header" />
+    <include
+        android:id="@+id/includeHeader"
+        layout="@layout/view_header" />
 
     <!-- CONTEÚDO -->
     <ScrollView

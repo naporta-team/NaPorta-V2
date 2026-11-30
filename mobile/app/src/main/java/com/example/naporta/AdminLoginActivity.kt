@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.naporta.network.LoginRequest
 import com.example.naporta.network.RetrofitClient
@@ -13,7 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-class AdminLoginActivity : AppCompatActivity() {
+class AdminLoginActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -57,6 +56,7 @@ class AdminLoginActivity : AppCompatActivity() {
                         showToast("Login realizado com sucesso!")
                         startActivity(
                             Intent(this@AdminLoginActivity, AdminDashboardActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         )
                         finish()
                     }
@@ -67,6 +67,25 @@ class AdminLoginActivity : AppCompatActivity() {
                 } finally {
                     btnEntrar.isEnabled = true
                 }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart() // configura footer (btnMenu, btnOrders, btnCarrinho) e header padrão
+        // Sobrescreve headerLogo: com sessão admin → Dashboard; sem sessão → MainActivity
+        val header = findViewById<android.view.View>(R.id.includeHeader)
+        header?.findViewById<android.view.View>(R.id.headerLogo)?.setOnClickListener {
+            if (!SessionManager.getAdminJwt(this).isNullOrBlank()) {
+                startActivity(
+                    Intent(this, AdminDashboardActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            } else {
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
             }
         }
     }
