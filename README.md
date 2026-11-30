@@ -65,8 +65,8 @@
 - [ ] Checkout de hóspede pelo app
 - [x] Cadastro de itens do cardápio (API e app)
 - [x] Listagem de todos os itens do cardápio, inclusive indisponíveis (API e app)
-- [ ] Edição de itens do cardápio pelo app
-- [x] Exclusão de itens do cardápio (API, somente admin)
+- [x] Edição de itens do cardápio pelo app
+- [x] Exclusão de itens do cardápio (API, app)
 - [x] Listagem de usuários com paginação e filtro por nome (API e app)
 - [x] Cadastro de usuários (API e app)
 - [x] Troca de cargo de usuário (API, somente admin)
@@ -77,8 +77,9 @@
 - [x] Atualização de status de pedido (API e app)
 - [x] Dashboard com totais do dia e do mês (API e app, com pendentes, preparo, entregues hoje, itens e volume semanal)
 - [x] Gerenciamento de categorias (API: tabela com listar, criar, editar, ativar/desativar e excluir sem itens vinculados)
-- [ ] Gerenciamento de categorias pelo app (tela de Categorias)
+- [x] Gerenciamento de categorias pelo app (tela de Categorias)
 - [ ] O administrador deve poder deletar categorias pelo app
+- [x] Troca do footer na área admin
 
 #### Permissões
 
@@ -159,7 +160,7 @@
 ### Pendente
 
 - [ ] Etapa 5B: cardápio admin (criar, editar, disponibilidade e exclusão) e categorias no app
-- [ ] Ícone do app com o logo do NAPORTA (hoje usa o ícone padrão do Android)
+- [x] Ícone do app com o logo do NAPORTA (hoje usa o ícone padrão do Android)
 - [ ] Checkout de hóspede pelo app
 - [ ] Troca de cargo e desabilitação de usuário pelo app
 - [ ] Leitura do QRCode pela câmera
