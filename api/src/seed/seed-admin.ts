@@ -1,9 +1,10 @@
 import { hash } from "bcryptjs";
 import { prisma } from "../lib/prisma";
+import { env } from "../env";
 
 async function main() {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
+  const email = env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = env.ADMIN_PASSWORD;
 
   if (!email || !password || password.length < 6) {
     throw new Error(

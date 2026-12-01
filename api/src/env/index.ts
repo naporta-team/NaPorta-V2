@@ -7,6 +7,8 @@ const envSchema = z.object({
   // JWT_SECRET: z.string(),
   DATABASE_URL: z.string(),
   JWT_SECRET: z.string(),
+  ADMIN_EMAIL: z.email(),
+  ADMIN_PASSWORD: z.string(),
 });
 
 // [safeParse]: efetua validação dos dados
