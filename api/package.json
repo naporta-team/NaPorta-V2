@@ -8,8 +8,8 @@
     "start:dev": "tsx --watch src/server.ts",
     "start": "node build/server.js",
     "build": "tsup src/server.ts --format esm --clean --out-dir build",
-    "seed:admin": "tsx src/seed/create-admin.ts",
-    "seed:categories": "tsx src/scripts/seed-categories.ts"
+    "seed:admin": "tsx src/seed/seed-admin.ts",
+    "seed:categories": "tsx src/seed/seed-categories.ts"
   },
   "keywords": [],
   "author": "",
