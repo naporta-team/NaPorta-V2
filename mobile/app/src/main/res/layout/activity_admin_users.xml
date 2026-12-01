@@ -4,34 +4,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FFFFFF"
-    android:clipChildren="false">
+    android:background="#FFFFFF">
 
-    <include
-        android:id="@+id/includeHeader"
-        layout="@layout/view_header" />
+    <include android:id="@+id/includeHeader" layout="@layout/view_header_admin" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#E6E8EC" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E6E8EC" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:overScrollMode="never"
-        android:clipToPadding="false"
-        android:clipChildren="false">
+        android:overScrollMode="never">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp"
-            android:clipChildren="false"
-            android:clipToPadding="false">
+            android:padding="20dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -51,17 +41,43 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNovoUsuario"
-                style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="20dp"
-                android:backgroundTint="#2F6BFF"
-                android:text="+  Novo usuário"
+                android:text="+ Novo usuário"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 app:backgroundTint="#2F6BFF"
+                app:cornerRadius="14dp"
+                app:elevation="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNovoQuarto"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:text="+ Novo quarto"
+                android:textAllCaps="false"
+                android:textColor="#2F6BFF"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="#EEF2FF"
+                app:cornerRadius="14dp"
+                app:elevation="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNovoHospede"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:text="+ Novo hóspede"
+                android:textAllCaps="false"
+                android:textColor="#2F6BFF"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="#EEF2FF"
                 app:cornerRadius="14dp"
                 app:elevation="0dp" />
 
@@ -111,340 +127,18 @@
                         android:textColor="#172033"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerUsers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardUseCompatPadding="true"
-                app:strokeWidth="0dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtUserName1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Fulano Silva"
-                        android:textColor="#172033"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtUserEmail1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserName1"
-                        android:layout_marginTop="2dp"
-                        android:text="admin@hotel.com"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtUserRole1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserEmail1"
-                        android:layout_marginTop="6dp"
-                        android:text="Administrador"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentTop="true"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_edit"
-                            app:tint="#7C8492" />
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="14dp"
-                            android:src="@drawable/ic_remove"
-                            app:tint="#7C8492" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtUserRole1"
-                        android:background="@drawable/bg_status_active"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp"
-                        android:text="Ativo"
-                        android:textColor="#00A859"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardUseCompatPadding="true"
-                app:strokeWidth="0dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtUserName2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="José Santos"
-                        android:textColor="#172033"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtUserEmail2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserName2"
-                        android:layout_marginTop="2dp"
-                        android:text="jose.santos@email.com"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtUserRole2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserEmail2"
-                        android:layout_marginTop="6dp"
-                        android:text="Hóspede • quarto 102"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentTop="true"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_edit"
-                            app:tint="#7C8492" />
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="14dp"
-                            android:src="@drawable/ic_remove"
-                            app:tint="#7C8492" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtUserRole2"
-                        android:background="@drawable/bg_status_active"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp"
-                        android:text="Ativo"
-                        android:textColor="#00A859"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
-                app:cardUseCompatPadding="true"
-                app:strokeWidth="0dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/txtUserName3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Maria Oliveira"
-                        android:textColor="#172033"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtUserEmail3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserName3"
-                        android:layout_marginTop="2dp"
-                        android:text="maria.oliveira@email.com"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/txtUserRole3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/txtUserEmail3"
-                        android:layout_marginTop="6dp"
-                        android:text="Hóspede • quarto 101"
-                        android:textColor="#7C8492"
-                        android:textSize="12sp" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentTop="true"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_edit"
-                            app:tint="#7C8492" />
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="14dp"
-                            android:src="@drawable/ic_remove"
-                            app:tint="#7C8492" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignBottom="@id/txtUserRole3"
-                        android:background="@drawable/bg_status_inactive"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp"
-                        android:text="Inativo"
-                        android:textColor="#7C8492"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="1–3 de 12 usuários"
-                    android:textColor="#7C8492"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="«"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="‹"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_active"
-                        android:gravity="center"
-                        android:text="1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="2"
-                        android:textColor="#172033"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="›"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_chip_inactive"
-                        android:gravity="center"
-                        android:text="»"
-                        android:textColor="#7C8492"
-                        android:textSize="14sp" />
-                </LinearLayout>
-            </LinearLayout>
+                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
     </ScrollView>
-
-    <include
-        android:id="@+id/includeFooter"
-        layout="@layout/view_footer" />
 
 </LinearLayout>

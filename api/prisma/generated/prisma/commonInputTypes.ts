@@ -155,13 +155,6 @@ export type DecimalFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type EnumMenuItemCategoryFilter<$PrismaModel = never> = {
-  equals?: $Enums.MenuItemCategory | Prisma.EnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  notIn?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel> | $Enums.MenuItemCategory
-}
-
 export type SortOrderInput = {
   sort: Prisma.SortOrder
   nulls?: Prisma.NullsOrder
@@ -199,16 +192,6 @@ export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
-}
-
-export type EnumMenuItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.MenuItemCategory | Prisma.EnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  notIn?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumMenuItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.MenuItemCategory
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel>
 }
 
 export type EnumOrderStatusFilter<$PrismaModel = never> = {
@@ -402,13 +385,6 @@ export type NestedDecimalFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDecimalFilter<$PrismaModel> | runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type NestedEnumMenuItemCategoryFilter<$PrismaModel = never> = {
-  equals?: $Enums.MenuItemCategory | Prisma.EnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  notIn?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel> | $Enums.MenuItemCategory
-}
-
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
@@ -451,16 +427,6 @@ export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
-}
-
-export type NestedEnumMenuItemCategoryWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.MenuItemCategory | Prisma.EnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  in?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  notIn?: $Enums.MenuItemCategory[] | Prisma.ListEnumMenuItemCategoryFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumMenuItemCategoryWithAggregatesFilter<$PrismaModel> | $Enums.MenuItemCategory
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumMenuItemCategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumOrderStatusFilter<$PrismaModel = never> = {

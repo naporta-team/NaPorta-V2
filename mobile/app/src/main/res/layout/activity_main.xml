@@ -40,24 +40,41 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/txtGuestName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="João da Silva"
                 android:textColor="#151B26"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="2sp" />
 
+            <TextView
+                android:id="@+id/txtRoomNumber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#7A8291"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Escolha uma opção abaixo para pedir, acompanhar seus pedidos ou falar com a recepção."
+                android:textColor="#687180"
+                android:textSize="13sp"
+                android:lineSpacingExtra="2dp" />
+
+            <!-- Card principal com sombra leve -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMenu"
                 android:layout_width="match_parent"
-                android:layout_height="130dp"
+                android:layout_height="140dp"
                 android:layout_marginTop="20dp"
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
+                app:cardElevation="3dp"
+                app:cardMaxElevation="3dp"
+                app:cardPreventCornerOverlap="false"
                 app:strokeColor="#E2E5EA"
                 app:strokeWidth="1dp">
 
@@ -159,26 +176,20 @@
 
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
                 android:text="Peça sua refeição sem sair do quarto"
-                android:textColor="#1B2434"
+                android:textColor="#151B26"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:paddingBottom="10dp">
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
@@ -198,6 +209,29 @@
                     android:textSize="12sp" />
 
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScanQrCode"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="Escanear QRCode / Inserir token"
+                android:textAllCaps="false"
+                android:textColor="#2F6BFF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:backgroundTint="#EEF2FF"
+                app:cornerRadius="14dp"
+                app:elevation="3dp"
+                app:icon="@drawable/ic_shield"
+                app:iconTint="#2F6BFF"
+                app:iconGravity="textStart" />
 
         </LinearLayout>
 

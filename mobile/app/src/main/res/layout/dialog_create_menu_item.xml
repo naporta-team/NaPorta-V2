@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingVertical="16dp">
+
+    <EditText
+        android:id="@+id/etMenuName"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:hint="Nome do item"
+        android:inputType="textCapSentences"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/etMenuDesc"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:hint="Descrição"
+        android:inputType="textCapSentences"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/etMenuPrice"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:hint="Preço (ex: 29.90)"
+        android:inputType="numberDecimal"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/etMenuImageUrl"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:hint="URL da imagem (opcional)"
+        android:inputType="textUri"
+        android:textSize="15sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Categoria"
+        android:textColor="#7C8492"
+        android:textSize="12sp" />
+
+    <Spinner
+        android:id="@+id/spinnerMenuCategory"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_chip_inactive"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchMenuAvailable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:checked="true"
+        android:text="Disponível no cardápio"
+        android:textColor="#172033"
+        android:textSize="14sp" />
+
+</LinearLayout>

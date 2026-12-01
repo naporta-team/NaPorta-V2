@@ -40,8 +40,8 @@ export type MenuItemMinAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   image_url: string | null
-  category: $Enums.MenuItemCategory | null
   available: boolean | null
+  category_id: string | null
 }
 
 export type MenuItemMaxAggregateOutputType = {
@@ -50,8 +50,8 @@ export type MenuItemMaxAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   image_url: string | null
-  category: $Enums.MenuItemCategory | null
   available: boolean | null
+  category_id: string | null
 }
 
 export type MenuItemCountAggregateOutputType = {
@@ -60,8 +60,8 @@ export type MenuItemCountAggregateOutputType = {
   description: number
   price: number
   image_url: number
-  category: number
   available: number
+  category_id: number
   _all: number
 }
 
@@ -80,8 +80,8 @@ export type MenuItemMinAggregateInputType = {
   description?: true
   price?: true
   image_url?: true
-  category?: true
   available?: true
+  category_id?: true
 }
 
 export type MenuItemMaxAggregateInputType = {
@@ -90,8 +90,8 @@ export type MenuItemMaxAggregateInputType = {
   description?: true
   price?: true
   image_url?: true
-  category?: true
   available?: true
+  category_id?: true
 }
 
 export type MenuItemCountAggregateInputType = {
@@ -100,8 +100,8 @@ export type MenuItemCountAggregateInputType = {
   description?: true
   price?: true
   image_url?: true
-  category?: true
   available?: true
+  category_id?: true
   _all?: true
 }
 
@@ -197,8 +197,8 @@ export type MenuItemGroupByOutputType = {
   description: string | null
   price: runtime.Decimal
   image_url: string | null
-  category: $Enums.MenuItemCategory
   available: boolean
+  category_id: string
   _count: MenuItemCountAggregateOutputType | null
   _avg: MenuItemAvgAggregateOutputType | null
   _sum: MenuItemSumAggregateOutputType | null
@@ -230,8 +230,9 @@ export type MenuItemWhereInput = {
   description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.StringNullableFilter<"MenuItem"> | string | null
-  category?: Prisma.EnumMenuItemCategoryFilter<"MenuItem"> | $Enums.MenuItemCategory
   available?: Prisma.BoolFilter<"MenuItem"> | boolean
+  category_id?: Prisma.UuidFilter<"MenuItem"> | string
+  category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   order_items?: Prisma.OrderItemListRelationFilter
 }
 
@@ -241,8 +242,9 @@ export type MenuItemOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   image_url?: Prisma.SortOrderInput | Prisma.SortOrder
-  category?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  category_id?: Prisma.SortOrder
+  category?: Prisma.CategoryOrderByWithRelationInput
   order_items?: Prisma.OrderItemOrderByRelationAggregateInput
 }
 
@@ -255,8 +257,9 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
   price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.StringNullableFilter<"MenuItem"> | string | null
-  category?: Prisma.EnumMenuItemCategoryFilter<"MenuItem"> | $Enums.MenuItemCategory
   available?: Prisma.BoolFilter<"MenuItem"> | boolean
+  category_id?: Prisma.UuidFilter<"MenuItem"> | string
+  category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   order_items?: Prisma.OrderItemListRelationFilter
 }, "id">
 
@@ -266,8 +269,8 @@ export type MenuItemOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrder
   image_url?: Prisma.SortOrderInput | Prisma.SortOrder
-  category?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  category_id?: Prisma.SortOrder
   _count?: Prisma.MenuItemCountOrderByAggregateInput
   _avg?: Prisma.MenuItemAvgOrderByAggregateInput
   _max?: Prisma.MenuItemMaxOrderByAggregateInput
@@ -284,8 +287,8 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
   price?: Prisma.DecimalWithAggregatesFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.StringNullableWithAggregatesFilter<"MenuItem"> | string | null
-  category?: Prisma.EnumMenuItemCategoryWithAggregatesFilter<"MenuItem"> | $Enums.MenuItemCategory
   available?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
+  category_id?: Prisma.UuidWithAggregatesFilter<"MenuItem"> | string
 }
 
 export type MenuItemCreateInput = {
@@ -294,8 +297,8 @@ export type MenuItemCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: string | null
-  category: $Enums.MenuItemCategory
   available?: boolean
+  category: Prisma.CategoryCreateNestedOneWithoutMenu_itemsInput
   order_items?: Prisma.OrderItemCreateNestedManyWithoutMenu_itemInput
 }
 
@@ -305,8 +308,8 @@ export type MenuItemUncheckedCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: string | null
-  category: $Enums.MenuItemCategory
   available?: boolean
+  category_id: string
   order_items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenu_itemInput
 }
 
@@ -316,8 +319,8 @@ export type MenuItemUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.CategoryUpdateOneRequiredWithoutMenu_itemsNestedInput
   order_items?: Prisma.OrderItemUpdateManyWithoutMenu_itemNestedInput
 }
 
@@ -327,8 +330,8 @@ export type MenuItemUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category_id?: Prisma.StringFieldUpdateOperationsInput | string
   order_items?: Prisma.OrderItemUncheckedUpdateManyWithoutMenu_itemNestedInput
 }
 
@@ -338,8 +341,8 @@ export type MenuItemCreateManyInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: string | null
-  category: $Enums.MenuItemCategory
   available?: boolean
+  category_id: string
 }
 
 export type MenuItemUpdateManyMutationInput = {
@@ -348,7 +351,6 @@ export type MenuItemUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -358,8 +360,18 @@ export type MenuItemUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category_id?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type MenuItemListRelationFilter = {
+  every?: Prisma.MenuItemWhereInput
+  some?: Prisma.MenuItemWhereInput
+  none?: Prisma.MenuItemWhereInput
+}
+
+export type MenuItemOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type MenuItemCountOrderByAggregateInput = {
@@ -368,8 +380,8 @@ export type MenuItemCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  category_id?: Prisma.SortOrder
 }
 
 export type MenuItemAvgOrderByAggregateInput = {
@@ -382,8 +394,8 @@ export type MenuItemMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  category_id?: Prisma.SortOrder
 }
 
 export type MenuItemMinOrderByAggregateInput = {
@@ -392,8 +404,8 @@ export type MenuItemMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   price?: Prisma.SortOrder
   image_url?: Prisma.SortOrder
-  category?: Prisma.SortOrder
   available?: Prisma.SortOrder
+  category_id?: Prisma.SortOrder
 }
 
 export type MenuItemSumOrderByAggregateInput = {
@@ -403,6 +415,48 @@ export type MenuItemSumOrderByAggregateInput = {
 export type MenuItemScalarRelationFilter = {
   is?: Prisma.MenuItemWhereInput
   isNot?: Prisma.MenuItemWhereInput
+}
+
+export type MenuItemCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput> | Prisma.MenuItemCreateWithoutCategoryInput[] | Prisma.MenuItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutCategoryInput | Prisma.MenuItemCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.MenuItemCreateManyCategoryInputEnvelope
+  connect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+}
+
+export type MenuItemUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput> | Prisma.MenuItemCreateWithoutCategoryInput[] | Prisma.MenuItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutCategoryInput | Prisma.MenuItemCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.MenuItemCreateManyCategoryInputEnvelope
+  connect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+}
+
+export type MenuItemUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput> | Prisma.MenuItemCreateWithoutCategoryInput[] | Prisma.MenuItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutCategoryInput | Prisma.MenuItemCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.MenuItemUpsertWithWhereUniqueWithoutCategoryInput | Prisma.MenuItemUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.MenuItemCreateManyCategoryInputEnvelope
+  set?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  disconnect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  delete?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  connect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  update?: Prisma.MenuItemUpdateWithWhereUniqueWithoutCategoryInput | Prisma.MenuItemUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.MenuItemUpdateManyWithWhereWithoutCategoryInput | Prisma.MenuItemUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.MenuItemScalarWhereInput | Prisma.MenuItemScalarWhereInput[]
+}
+
+export type MenuItemUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput> | Prisma.MenuItemCreateWithoutCategoryInput[] | Prisma.MenuItemUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutCategoryInput | Prisma.MenuItemCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.MenuItemUpsertWithWhereUniqueWithoutCategoryInput | Prisma.MenuItemUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.MenuItemCreateManyCategoryInputEnvelope
+  set?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  disconnect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  delete?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  connect?: Prisma.MenuItemWhereUniqueInput | Prisma.MenuItemWhereUniqueInput[]
+  update?: Prisma.MenuItemUpdateWithWhereUniqueWithoutCategoryInput | Prisma.MenuItemUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.MenuItemUpdateManyWithWhereWithoutCategoryInput | Prisma.MenuItemUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.MenuItemScalarWhereInput | Prisma.MenuItemScalarWhereInput[]
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -415,10 +469,6 @@ export type DecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type EnumMenuItemCategoryFieldUpdateOperationsInput = {
-  set?: $Enums.MenuItemCategory
 }
 
 export type MenuItemCreateNestedOneWithoutOrder_itemsInput = {
@@ -435,14 +485,73 @@ export type MenuItemUpdateOneRequiredWithoutOrder_itemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MenuItemUpdateToOneWithWhereWithoutOrder_itemsInput, Prisma.MenuItemUpdateWithoutOrder_itemsInput>, Prisma.MenuItemUncheckedUpdateWithoutOrder_itemsInput>
 }
 
+export type MenuItemCreateWithoutCategoryInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: string | null
+  available?: boolean
+  order_items?: Prisma.OrderItemCreateNestedManyWithoutMenu_itemInput
+}
+
+export type MenuItemUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: string | null
+  available?: boolean
+  order_items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMenu_itemInput
+}
+
+export type MenuItemCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.MenuItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput>
+}
+
+export type MenuItemCreateManyCategoryInputEnvelope = {
+  data: Prisma.MenuItemCreateManyCategoryInput | Prisma.MenuItemCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type MenuItemUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.MenuItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.MenuItemUpdateWithoutCategoryInput, Prisma.MenuItemUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.MenuItemCreateWithoutCategoryInput, Prisma.MenuItemUncheckedCreateWithoutCategoryInput>
+}
+
+export type MenuItemUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.MenuItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.MenuItemUpdateWithoutCategoryInput, Prisma.MenuItemUncheckedUpdateWithoutCategoryInput>
+}
+
+export type MenuItemUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.MenuItemScalarWhereInput
+  data: Prisma.XOR<Prisma.MenuItemUpdateManyMutationInput, Prisma.MenuItemUncheckedUpdateManyWithoutCategoryInput>
+}
+
+export type MenuItemScalarWhereInput = {
+  AND?: Prisma.MenuItemScalarWhereInput | Prisma.MenuItemScalarWhereInput[]
+  OR?: Prisma.MenuItemScalarWhereInput[]
+  NOT?: Prisma.MenuItemScalarWhereInput | Prisma.MenuItemScalarWhereInput[]
+  id?: Prisma.UuidFilter<"MenuItem"> | string
+  name?: Prisma.StringFilter<"MenuItem"> | string
+  description?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  price?: Prisma.DecimalFilter<"MenuItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: Prisma.StringNullableFilter<"MenuItem"> | string | null
+  available?: Prisma.BoolFilter<"MenuItem"> | boolean
+  category_id?: Prisma.UuidFilter<"MenuItem"> | string
+}
+
 export type MenuItemCreateWithoutOrder_itemsInput = {
   id?: string
   name: string
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: string | null
-  category: $Enums.MenuItemCategory
   available?: boolean
+  category: Prisma.CategoryCreateNestedOneWithoutMenu_itemsInput
 }
 
 export type MenuItemUncheckedCreateWithoutOrder_itemsInput = {
@@ -451,8 +560,8 @@ export type MenuItemUncheckedCreateWithoutOrder_itemsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: string | null
-  category: $Enums.MenuItemCategory
   available?: boolean
+  category_id: string
 }
 
 export type MenuItemCreateOrConnectWithoutOrder_itemsInput = {
@@ -477,8 +586,8 @@ export type MenuItemUpdateWithoutOrder_itemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category?: Prisma.CategoryUpdateOneRequiredWithoutMenu_itemsNestedInput
 }
 
 export type MenuItemUncheckedUpdateWithoutOrder_itemsInput = {
@@ -487,7 +596,45 @@ export type MenuItemUncheckedUpdateWithoutOrder_itemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  category?: Prisma.EnumMenuItemCategoryFieldUpdateOperationsInput | $Enums.MenuItemCategory
+  available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  category_id?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type MenuItemCreateManyCategoryInput = {
+  id?: string
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: string | null
+  available?: boolean
+}
+
+export type MenuItemUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order_items?: Prisma.OrderItemUpdateManyWithoutMenu_itemNestedInput
+}
+
+export type MenuItemUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  available?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order_items?: Prisma.OrderItemUncheckedUpdateManyWithoutMenu_itemNestedInput
+}
+
+export type MenuItemUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   available?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -528,8 +675,9 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   description?: boolean
   price?: boolean
   image_url?: boolean
-  category?: boolean
   available?: boolean
+  category_id?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   order_items?: boolean | Prisma.MenuItem$order_itemsArgs<ExtArgs>
   _count?: boolean | Prisma.MenuItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["menuItem"]>
@@ -540,8 +688,9 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   description?: boolean
   price?: boolean
   image_url?: boolean
-  category?: boolean
   available?: boolean
+  category_id?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["menuItem"]>
 
 export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -550,8 +699,9 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   description?: boolean
   price?: boolean
   image_url?: boolean
-  category?: boolean
   available?: boolean
+  category_id?: boolean
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["menuItem"]>
 
 export type MenuItemSelectScalar = {
@@ -560,21 +710,27 @@ export type MenuItemSelectScalar = {
   description?: boolean
   price?: boolean
   image_url?: boolean
-  category?: boolean
   available?: boolean
+  category_id?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "image_url" | "category" | "available", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "image_url" | "available" | "category_id", ExtArgs["result"]["menuItem"]>
 export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   order_items?: boolean | Prisma.MenuItem$order_itemsArgs<ExtArgs>
   _count?: boolean | Prisma.MenuItemCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type MenuItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type MenuItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type MenuItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
+}
+export type MenuItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
+}
 
 export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MenuItem"
   objects: {
+    category: Prisma.$CategoryPayload<ExtArgs>
     order_items: Prisma.$OrderItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -583,8 +739,8 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     description: string | null
     price: runtime.Decimal
     image_url: string | null
-    category: $Enums.MenuItemCategory
     available: boolean
+    category_id: string
   }, ExtArgs["result"]["menuItem"]>
   composites: {}
 }
@@ -979,6 +1135,7 @@ readonly fields: MenuItemFieldRefs;
  */
 export interface Prisma__MenuItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   order_items<T extends Prisma.MenuItem$order_itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$order_itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1014,8 +1171,8 @@ export interface MenuItemFieldRefs {
   readonly description: Prisma.FieldRef<"MenuItem", 'String'>
   readonly price: Prisma.FieldRef<"MenuItem", 'Decimal'>
   readonly image_url: Prisma.FieldRef<"MenuItem", 'String'>
-  readonly category: Prisma.FieldRef<"MenuItem", 'MenuItemCategory'>
   readonly available: Prisma.FieldRef<"MenuItem", 'Boolean'>
+  readonly category_id: Prisma.FieldRef<"MenuItem", 'String'>
 }
     
 
@@ -1270,6 +1427,10 @@ export type MenuItemCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    */
   data: Prisma.MenuItemCreateManyInput | Prisma.MenuItemCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MenuItemIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1340,6 +1501,10 @@ export type MenuItemUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many MenuItems to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MenuItemIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

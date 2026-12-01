@@ -11,6 +11,7 @@
 
 export const UserRole = {
   admin: 'admin',
+  employee: 'employee',
   member: 'member'
 } as const
 
@@ -25,14 +26,3 @@ export const OrderStatus = {
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
-
-
-export const MenuItemCategory = {
-  breakfast: 'breakfast',
-  lunch: 'lunch',
-  dinner: 'dinner',
-  drinks: 'drinks',
-  snacks: 'snacks'
-} as const
-
-export type MenuItemCategory = (typeof MenuItemCategory)[keyof typeof MenuItemCategory]

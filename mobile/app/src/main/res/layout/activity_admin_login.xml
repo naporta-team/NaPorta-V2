@@ -5,7 +5,9 @@
     android:orientation="vertical"
     android:background="#FFFFFF">
 
-    <include layout="@layout/view_header" />
+    <include
+        android:id="@+id/includeHeader"
+        layout="@layout/view_header" />
 
     <!-- CONTEÚDO -->
     <ScrollView
@@ -112,6 +114,7 @@
                         android:tint="#7D8797" />
 
                     <EditText
+                        android:id="@+id/etEmail"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
@@ -165,6 +168,7 @@
                         android:tint="#7D8797" />
 
                     <EditText
+                        android:id="@+id/etPassword"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
@@ -263,7 +267,5 @@
         </LinearLayout>
 
     </ScrollView>
-
-    <include layout="@layout/view_footer" />
 
 </LinearLayout>
