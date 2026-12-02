@@ -31,6 +31,8 @@ model User {
   name  String
   email String @unique
 
+  active Boolean @default(true)
+
   password_hash String
   role          UserRole @default(member)
 
@@ -56,8 +58,9 @@ model Guest {
   room_id String @db.Uuid
   room    Room   @relation(fields: [room_id], references: [id])
 
-  active     Boolean  @default(true)
-  checked_in DateTime @default(now())
+  active      Boolean  @default(true)
+  checked_in  DateTime @default(now())
+  checked_out DateTime
 
   orders Order[]
 

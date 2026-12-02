@@ -365,6 +365,15 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
+                    <TextView
+                        android:id="@+id/txtVolumePeriod"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="#7D8597"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
                     <!-- Bars built programmatically in AdminDashboardActivity -->
                     <LinearLayout
                         android:id="@+id/layoutBarChart"

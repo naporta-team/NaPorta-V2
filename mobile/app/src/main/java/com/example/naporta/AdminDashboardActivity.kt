@@ -13,7 +13,9 @@ import com.example.naporta.network.WeeklyVolumeResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 class AdminDashboardActivity : BaseAdminActivity() {
 
@@ -22,6 +24,7 @@ class AdminDashboardActivity : BaseAdminActivity() {
     private lateinit var txtPreparingOrders: TextView
     private lateinit var txtDeliveredToday: TextView
     private lateinit var txtAvailableMenuItems: TextView
+    private lateinit var txtVolumePeriod: TextView
     private lateinit var layoutBarChart: LinearLayout
     private lateinit var layoutStatus: View
     private lateinit var txtStatus: TextView
@@ -36,6 +39,7 @@ class AdminDashboardActivity : BaseAdminActivity() {
         txtPreparingOrders    = findViewById(R.id.txtPreparingOrders)
         txtDeliveredToday     = findViewById(R.id.txtDeliveredToday)
         txtAvailableMenuItems = findViewById(R.id.txtAvailableMenuItems)
+        txtVolumePeriod       = findViewById(R.id.txtVolumePeriod)
         layoutBarChart        = findViewById(R.id.layoutBarChart)
         layoutStatus          = findViewById(R.id.layoutStatus)
         txtStatus             = findViewById(R.id.txtStatus)
@@ -131,6 +135,7 @@ class AdminDashboardActivity : BaseAdminActivity() {
      */
     private fun buildBarChart(weeklyVolume: List<WeeklyVolumeResponse>) {
         layoutBarChart.removeAllViews()
+        updateVolumePeriod(weeklyVolume)
         if (weeklyVolume.isEmpty()) return
 
         val density = resources.displayMetrics.density
@@ -196,6 +201,23 @@ class AdminDashboardActivity : BaseAdminActivity() {
             column.addView(bar)
             column.addView(label)
             layoutBarChart.addView(column)
+        }
+    }
+
+    private fun updateVolumePeriod(weeklyVolume: List<WeeklyVolumeResponse>) {
+        if (weeklyVolume.size != 7) {
+            txtVolumePeriod.visibility = View.GONE
+            return
+        }
+        val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val outputFormat = SimpleDateFormat("dd/MM", Locale("pt", "BR"))
+        val startDate = runCatching { inputFormat.parse(weeklyVolume[0].date) }.getOrNull()
+        val endDate = runCatching { inputFormat.parse(weeklyVolume[6].date) }.getOrNull()
+        if (startDate != null && endDate != null) {
+            txtVolumePeriod.text = "${outputFormat.format(startDate)} – ${outputFormat.format(endDate)}"
+            txtVolumePeriod.visibility = View.VISIBLE
+        } else {
+            txtVolumePeriod.visibility = View.GONE
         }
     }
 }

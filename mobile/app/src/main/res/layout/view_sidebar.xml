@@ -39,10 +39,10 @@
 
         <!-- SUBTÍTULO -->
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="257dp"
+            android:layout_height="42dp"
             android:layout_marginTop="4dp"
-            android:text="Hotel Aurora • unidade centro"
+            android:text="Gerenciamento da plataforma e orquestração de convidados."
             android:textColor="#7C8492"
             android:textSize="13sp" />
 
