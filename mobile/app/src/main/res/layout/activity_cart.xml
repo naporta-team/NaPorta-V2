@@ -155,32 +155,40 @@
 
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/btnCheckout"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_primary_button"
-                android:gravity="center"
-                android:text="CONFIRMAR PEDIDO"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btnContinueShopping"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:text="CONTINUAR COMPRANDO"
-                android:textColor="#1769FF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
         </LinearLayout>
 
     </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/btnCheckout"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_primary_button"
+            android:gravity="center"
+            android:text="CONFIRMAR PEDIDO"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnContinueShopping"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="CONTINUAR COMPRANDO"
+            android:textColor="#1769FF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <include
         android:id="@+id/includeFooter"

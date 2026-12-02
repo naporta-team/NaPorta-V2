@@ -184,16 +184,18 @@ app.post(
 
 const usersQuerySchema = paginationSchema.extend({
   query: z.string().optional(),
+  active: z.enum(["true", "false", "all"]).default("all"),
 });
 
 app.get(
   "/users",
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
-    const { page, query } = usersQuerySchema.parse(req.query);
+    const { page, query, active } = usersQuerySchema.parse(req.query);
 
     const where = {
       name: { contains: query ?? "", mode: "insensitive" as const },
+      ...(active === "all" ? {} : { active: active === "true" }),
     };
 
     const [data, total] = await prisma.$transaction([
@@ -290,6 +292,27 @@ app.patch<{ Params: { id: string } }>(
   },
 );
 
+app.patch<{ Params: { id: string } }>(
+  "/users/:id/password",
+  { preHandler: requireRole("admin") },
+  async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const { password } = z.object({ password: z.string().min(6) }).parse(req.body);
+
+    const exists = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!exists) {
+      throw new AppError(404, "Usuário não encontrado.");
+    }
+
+    const user = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { password_hash: await hash(password, 10) },
+      omit: { password_hash: true },
+    });
+
+    return reply.status(200).send(user);
+  },
+);
+
 // ---------- Quartos ----------
 
 app.get(
@@ -344,12 +367,16 @@ app.get<{ Params: { token: string } }>(
   },
 );
 
+const guestsQuerySchema = paginationSchema.extend({
+  status: z.enum(["active", "inactive", "all"]).default("active"),
+});
+
 app.get(
   "/guests",
   { preHandler: requireRole("employee", "admin") },
   async (req: FastifyRequest, reply: FastifyReply) => {
-    const { page } = paginationSchema.parse(req.query);
-    const where = { active: true };
+    const { page, status } = guestsQuerySchema.parse(req.query);
+    const where = status === "all" ? {} : { active: status === "active" };
 
     const [data, total] = await prisma.$transaction([
       prisma.guest.findMany({
@@ -379,6 +406,9 @@ app.post(
     const room = await prisma.room.findUnique({ where: { id: room_id } });
     if (!room) throw new AppError(404, "Quarto não encontrado.");
 
+    const activeGuest = await prisma.guest.findFirst({ where: { room_id, active: true } });
+    if (activeGuest) throw new AppError(409, "Este quarto já possui um hóspede ativo.");
+
     const guest = await prisma.guest.create({
       data: { name, room_id },
       include: { room: true },
@@ -392,6 +422,20 @@ app.patch<{ Params: { id: string } }>(
   "/guests/:id/checkout",
   { preHandler: requireRole("employee", "admin") },
   async (req, reply) => {
+    const guest = await prisma.guest.update({
+      where: { id: req.params.id },
+      data: { active: false, checked_out: new Date() },
+    });
+
+    return reply.status(200).send(guest);
+  },
+);
+
+app.patch<{ Params: { id: string } }>(
+  "/guests/:id/self-checkout",
+  async (req, reply) => {
+    await assertGuestAccess(req.headers["x-guest-token"], req.params.id);
+
     const guest = await prisma.guest.update({
       where: { id: req.params.id },
       data: { active: false, checked_out: new Date() },

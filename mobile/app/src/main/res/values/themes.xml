@@ -2,11 +2,21 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.Naporta" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#2F6BFF</item>
+        <item name="colorPrimaryDark">#FFFFFF</item>
         <item name="colorOnPrimary">#FFFFFF</item>
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:navigationBarColor">#000000</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <style name="Theme.Naporta" parent="Base.Theme.Naporta" />
+    <style name="NoAnimation" parent="@android:style/Animation">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+    </style>
+
+    <style name="Theme.Naporta" parent="Base.Theme.Naporta">
+        <item name="android:windowAnimationStyle">@style/NoAnimation</item>
+    </style>
 </resources>

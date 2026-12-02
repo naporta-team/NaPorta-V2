@@ -57,10 +57,17 @@
                 android:textColor="#7C8492"
                 android:textSize="13sp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScanQrCamera"
+                style="@style/Widget.NaPorta.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="24dp"
+                android:text="Ler QR code com a câmera" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="20dp"
                 android:text="Token do quarto"
                 android:textColor="#172033"
                 android:textSize="13sp"

@@ -55,7 +55,9 @@ class MainActivity : BaseActivity() {
         setupCard(R.id.cardProfile, "Meu perfil", "Informações pessoais", R.drawable.ic_profile) {
             startActivity(Intent(this, GuestProfileActivity::class.java))
         }
-        setupCard(R.id.cardSupport, "Suporte", "Fale com a recepção", R.drawable.ic_support) { }
+        setupCard(R.id.cardSupport, "Dúvidas", "Como usar o app", R.drawable.ic_support) {
+            startActivity(Intent(this, HelpActivity::class.java))
+        }
     }
 
     private fun setupCard(
@@ -100,7 +102,8 @@ class MainActivity : BaseActivity() {
                             guest.token,
                             guest.id,
                             guest.name,
-                            guest.room.number
+                            guest.room.number,
+                            guest.checked_in.orEmpty()
                         )
                         refreshGuestUi()
                     }

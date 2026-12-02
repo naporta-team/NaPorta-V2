@@ -24,7 +24,8 @@ interface ApiService {
     @GET("guests")
     suspend fun getGuests(
         @Header("Authorization") bearer: String,
-        @Query("page") page: Int
+        @Query("page") page: Int,
+        @Query("status") status: String = "active"
     ): Response<PaginatedResponse<GuestResponse>>
 
     @POST("guests")
@@ -36,6 +37,12 @@ interface ApiService {
     @PATCH("guests/{id}/checkout")
     suspend fun checkoutGuest(
         @Header("Authorization") bearer: String,
+        @Path("id") id: String
+    ): Response<okhttp3.ResponseBody>
+
+    @PATCH("guests/{id}/self-checkout")
+    suspend fun guestSelfCheckout(
+        @Header("X-Guest-Token") token: String,
         @Path("id") id: String
     ): Response<okhttp3.ResponseBody>
 
@@ -57,7 +64,8 @@ interface ApiService {
     suspend fun getUsers(
         @Header("Authorization") bearer: String,
         @Query("page") page: Int,
-        @Query("query") query: String?
+        @Query("query") query: String?,
+        @Query("active") active: String? = null
     ): Response<PaginatedResponse<UserResponse>>
 
     @POST("users")
@@ -78,6 +86,13 @@ interface ApiService {
         @Header("Authorization") bearer: String,
         @Path("id") id: String,
         @Body body: UpdateActiveRequest
+    ): Response<UserResponse>
+
+    @PATCH("users/{id}/password")
+    suspend fun updateUserPassword(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String,
+        @Body body: UpdatePasswordRequest
     ): Response<UserResponse>
 
     // Menu (público: só disponíveis)

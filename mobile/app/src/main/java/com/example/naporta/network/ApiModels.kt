@@ -20,6 +20,8 @@ data class GuestResponse(
     val name: String,
     val token: String,
     val active: Boolean,
+    val checked_in: String? = null,
+    val checked_out: String? = null,
     val room: RoomResponse
 )
 
@@ -59,11 +61,13 @@ data class UpdateRoleRequest(val role: String)
 
 data class UpdateActiveRequest(val active: Boolean)
 
+data class UpdatePasswordRequest(val password: String)
+
 data class CreateUserRequest(
     val name: String,
     val email: String,
     val password: String,
-    val role: String = "member"
+    val role: String = "employee"
 )
 
 // --- MenuItem ---

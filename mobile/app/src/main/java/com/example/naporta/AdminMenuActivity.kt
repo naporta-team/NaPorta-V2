@@ -83,7 +83,9 @@ class AdminMenuActivity : BaseAdminActivity() {
                 if (response.isSuccessful) {
                     val body = response.body() ?: return@launch
                     adapter.submitList(body.data)
-                    txtMenuCount.text = "${body.total} itens no cardápio"
+                    val start = if (body.total == 0) 0 else (body.page - 1) * body.perPage + 1
+                    val end = ((body.page - 1) * body.perPage + body.data.size).coerceAtMost(body.total)
+                    txtMenuCount.text = if (body.total == 0) "0 itens" else "$start–$end de ${body.total} itens"
                     PaginationBar(layoutPageButtons).render(body.page, body.totalPages) { nextPage ->
                         loadMenuItems(nextPage)
                     }

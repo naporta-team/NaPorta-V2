@@ -8,6 +8,7 @@ object SessionManager {
     private const val KEY_GUEST_ID = "guest_id"
     private const val KEY_GUEST_NAME = "guest_name"
     private const val KEY_ROOM_NUMBER = "room_number"
+    private const val KEY_GUEST_CHECKED_IN = "guest_checked_in"
     private const val KEY_ADMIN_JWT = "admin_jwt"
     private const val KEY_ADMIN_ROLE = "admin_role"
     private const val KEY_ADMIN_NAME = "admin_name"
@@ -17,12 +18,13 @@ object SessionManager {
 
     // ---------- Hóspede ----------
 
-    fun saveGuest(ctx: Context, token: String, id: String, name: String, room: String) {
+    fun saveGuest(ctx: Context, token: String, id: String, name: String, room: String, checkedIn: String = "") {
         prefs(ctx).edit()
             .putString(KEY_GUEST_TOKEN, token)
             .putString(KEY_GUEST_ID, id)
             .putString(KEY_GUEST_NAME, name)
             .putString(KEY_ROOM_NUMBER, room)
+            .putString(KEY_GUEST_CHECKED_IN, checkedIn)
             .apply()
     }
 
@@ -30,6 +32,7 @@ object SessionManager {
     fun getGuestId(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_ID, null)
     fun getGuestName(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_NAME, null)
     fun getRoomNumber(ctx: Context): String? = prefs(ctx).getString(KEY_ROOM_NUMBER, null)
+    fun getGuestCheckedIn(ctx: Context): String? = prefs(ctx).getString(KEY_GUEST_CHECKED_IN, null)
 
     fun clearGuest(ctx: Context) {
         prefs(ctx).edit()
@@ -37,6 +40,7 @@ object SessionManager {
             .remove(KEY_GUEST_ID)
             .remove(KEY_GUEST_NAME)
             .remove(KEY_ROOM_NUMBER)
+            .remove(KEY_GUEST_CHECKED_IN)
             .apply()
     }
 

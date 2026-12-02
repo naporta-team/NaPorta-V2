@@ -42,7 +42,16 @@ class AdminLoginActivity : BaseActivity() {
                     val body = response.body()
 
                     if (!response.isSuccessful || body == null) {
-                        showToast("E-mail ou senha inválidos.")
+                        if (response.code() == 403) {
+                            val raw = response.errorBody()?.string().orEmpty()
+                            val msg = runCatching { org.json.JSONObject(raw).optString("error") }
+                                .getOrNull()
+                                ?.takeIf { it.isNotBlank() }
+                                ?: "Usuário desativado."
+                            showToast(msg)
+                        } else {
+                            showToast("E-mail ou senha inválidos.")
+                        }
                     } else if (body.user.role == "member") {
                         // Hóspede comum não entra na área da equipe
                         showToast("Acesso restrito à equipe.")

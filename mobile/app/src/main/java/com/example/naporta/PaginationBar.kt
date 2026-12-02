@@ -15,18 +15,18 @@ class PaginationBar(private val container: LinearLayout) {
 
     fun render(currentPage: Int, totalPages: Int, onPageSelected: (Int) -> Unit) {
         container.removeAllViews()
-        container.visibility = if (totalPages > 1) View.VISIBLE else View.GONE
-        if (totalPages <= 1) return
+        val safeTotal = totalPages.coerceAtLeast(1)
+        container.visibility = View.VISIBLE
 
         val canGoBack = currentPage > 1
-        val canGoForward = currentPage < totalPages
+        val canGoForward = currentPage < safeTotal
 
         container.addView(button("«", enabled = canGoBack) { onPageSelected(1) })
         container.addView(button("‹", enabled = canGoBack) { onPageSelected(currentPage - 1) })
 
         // Janela de até 5 números centralizada na página atual
-        val start = maxOf(1, minOf(currentPage - windowSize / 2, totalPages - windowSize + 1))
-        val end = minOf(totalPages, start + windowSize - 1)
+        val start = maxOf(1, minOf(currentPage - windowSize / 2, safeTotal - windowSize + 1))
+        val end = minOf(safeTotal, start + windowSize - 1)
         for (page in start..end) {
             val isActive = page == currentPage
             container.addView(
@@ -37,7 +37,7 @@ class PaginationBar(private val container: LinearLayout) {
         }
 
         container.addView(button("›", enabled = canGoForward) { onPageSelected(currentPage + 1) })
-        container.addView(button("»", enabled = canGoForward) { onPageSelected(totalPages) })
+        container.addView(button("»", enabled = canGoForward) { onPageSelected(safeTotal) })
     }
 
     private fun button(

@@ -382,27 +382,28 @@
 
                 </LinearLayout>
 
-                <!-- BOTÃO CANCELAR PEDIDO -->
-                <TextView
-                    android:id="@+id/btnCancelarPedido"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="36dp"
-                    android:background="@drawable/bg_cancel_order"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="Cancelar pedido"
-                    android:textColor="#FF2020"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
             </LinearLayout>
 
         </LinearLayout>
 
     </ScrollView>
+
+    <!-- BOTÃO CANCELAR PEDIDO -->
+    <TextView
+        android:id="@+id/btnCancelarPedido"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginVertical="10dp"
+        android:background="@drawable/bg_cancel_order"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="Cancelar pedido"
+        android:textColor="#FF2020"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <include
         android:id="@+id/includeFooter"

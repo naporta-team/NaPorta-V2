@@ -1,11 +1,16 @@
 package com.example.naporta
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,11 +18,19 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.naporta.network.CreateRoomRequest
 import com.example.naporta.network.CreateUserRequest
 import com.example.naporta.network.RetrofitClient
-import com.example.naporta.network.fetchAllPages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AdminUsersActivity : BaseAdminActivity() {
+
+    private lateinit var txtUsersCount: TextView
+    private lateinit var layoutPageButtons: LinearLayout
+    private lateinit var chipTodos: TextView
+    private lateinit var chipAtivos: TextView
+    private lateinit var chipInativos: TextView
+    private var currentPage = 1
+    private var currentQuery: String? = null
+    private var currentActive: String? = null
 
     private val adapter = UsersAdapter { user ->
         startActivity(
@@ -39,6 +52,26 @@ class AdminUsersActivity : BaseAdminActivity() {
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
+        txtUsersCount = findViewById(R.id.txtUsersCount)
+        layoutPageButtons = findViewById(R.id.layoutPageButtons)
+        chipTodos = findViewById(R.id.chipTodos)
+        chipAtivos = findViewById(R.id.chipAtivos)
+        chipInativos = findViewById(R.id.chipInativos)
+
+        chipTodos.setOnClickListener { selectActive(null) }
+        chipAtivos.setOnClickListener { selectActive("true") }
+        chipInativos.setOnClickListener { selectActive("false") }
+
+        findViewById<EditText>(R.id.etSearchUsers).addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                currentQuery = s?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+                currentPage = 1
+                loadUsers(1)
+            }
+        })
+
         findViewById<View>(R.id.btnNovoUsuario).setOnClickListener {
             showCreateUserDialog()
         }
@@ -54,20 +87,48 @@ class AdminUsersActivity : BaseAdminActivity() {
 
     override fun onResume() {
         super.onResume()
-        loadUsers()
+        loadUsers(currentPage)
     }
 
-    private fun loadUsers() {
+    private fun selectActive(active: String?) {
+        if (currentActive == active) return
+        currentActive = active
+        currentPage = 1
+        val chips = listOf(chipTodos to null, chipAtivos to "true", chipInativos to "false")
+        for ((chip, value) in chips) {
+            val selected = currentActive == value
+            chip.setBackgroundResource(if (selected) R.drawable.bg_chip_active_light else R.drawable.bg_chip_inactive)
+            chip.setTextColor(Color.parseColor(if (selected) "#2F6BFF" else "#172033"))
+        }
+        loadUsers(1)
+    }
+
+    private fun loadUsers(page: Int = currentPage) {
+        currentPage = page
         lifecycleScope.launch {
             try {
-                val users = fetchAllPages { page ->
-                    RetrofitClient.api.getUsers(
-                        SessionManager.adminBearer(this@AdminUsersActivity),
-                        page,
-                        null // aqui entraria o texto da busca, se houver campo
-                    )
+                val response = RetrofitClient.api.getUsers(
+                    SessionManager.adminBearer(this@AdminUsersActivity),
+                    page,
+                    currentQuery,
+                    currentActive
+                )
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    adapter.submitList(body.data)
+                    val start = if (body.total == 0) 0 else (body.page - 1) * body.perPage + 1
+                    val end = ((body.page - 1) * body.perPage + body.data.size).coerceAtMost(body.total)
+                    txtUsersCount.text = if (body.total == 0) {
+                        "0 usuários"
+                    } else {
+                        "$start–$end de ${body.total} usuários"
+                    }
+                    PaginationBar(layoutPageButtons).render(body.page, body.totalPages) { nextPage ->
+                        loadUsers(nextPage)
+                    }
+                } else {
+                    handleAdminFailure(response.code())
                 }
-                adapter.submitList(users)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -107,7 +168,7 @@ class AdminUsersActivity : BaseAdminActivity() {
                 )
                 if (response.isSuccessful) {
                     toast("Usuário criado!")
-                    loadUsers()
+                    loadUsers(currentPage)
                 } else {
                     handleAdminFailure(
                         response.code(),

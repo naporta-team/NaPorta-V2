@@ -140,24 +140,25 @@
                 android:overScrollMode="never"
                 android:visibility="gone" />
 
-            <!-- BOTÃO VOLTAR AO CARDÁPIO -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnVoltarCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="VOLTAR AO CARDÁPIO"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:backgroundTint="#2F6BFF"
-                app:cornerRadius="12dp" />
-
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
+
+    <!-- BOTÃO VOLTAR AO CARDÁPIO -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVoltarCardapio"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginVertical="10dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="VOLTAR AO CARDÁPIO"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:backgroundTint="#2F6BFF"
+        app:cornerRadius="12dp" />
 
     <!-- FOOTER -->
     <include

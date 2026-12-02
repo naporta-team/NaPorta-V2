@@ -62,7 +62,9 @@ class AdminCategoriesActivity : BaseAdminActivity() {
                 if (response.isSuccessful) {
                     val body = response.body() ?: return@launch
                     adapter.submitList(body.data, body.page, body.perPage)
-                    txtCategoriesCount.text = if (body.total == 1) "1 categoria" else "${body.total} categorias"
+                    val start = if (body.total == 0) 0 else (body.page - 1) * body.perPage + 1
+                    val end = ((body.page - 1) * body.perPage + body.data.size).coerceAtMost(body.total)
+                    txtCategoriesCount.text = if (body.total == 0) "0 categorias" else "$start–$end de ${body.total} categorias"
                     PaginationBar(layoutPageButtons).render(body.page, body.totalPages) { nextPage ->
                         loadCategories(nextPage)
                     }

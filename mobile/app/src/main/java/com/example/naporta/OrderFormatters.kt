@@ -46,6 +46,11 @@ object OrderFormatters {
         }
     }
 
+    fun formatDateTime(iso: String): String {
+        val date = parseUtcIsoDate(iso) ?: return ""
+        return SimpleDateFormat("dd/MM/yyyy 'às' HH:mm", ptBr).format(date)
+    }
+
     private fun parseUtcIsoDate(value: String): Date? {
         val patterns = listOf(
             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
