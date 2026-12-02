@@ -42,6 +42,9 @@
         <activity android:name=".AdminOrderDetailActivity" android:exported="false" />
         <activity android:name=".AdminMenuActivity" android:exported="false" />
         <activity android:name=".AdminUsersActivity" android:exported="false" />
+        <activity android:name=".AdminUserDetailActivity" android:exported="false" />
+        <activity android:name=".AdminGuestsActivity" android:exported="false" />
+        <activity android:name=".AdminGuestDetailActivity" android:exported="false" />
         <activity android:name=".AdminCategoriesActivity" android:exported="false" />
         <activity android:name=".CreateGuestActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ScanTokenActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

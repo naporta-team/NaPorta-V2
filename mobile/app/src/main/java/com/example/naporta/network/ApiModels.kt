@@ -51,8 +51,13 @@ data class UserResponse(
     val name: String,
     val email: String,
     val role: String,
+    val active: Boolean,
     val created_at: String
 )
+
+data class UpdateRoleRequest(val role: String)
+
+data class UpdateActiveRequest(val active: Boolean)
 
 data class CreateUserRequest(
     val name: String,

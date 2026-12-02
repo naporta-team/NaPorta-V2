@@ -21,11 +21,23 @@ interface ApiService {
     suspend fun getGuestByToken(@Path("token") token: String): Response<GuestResponse>
 
     // Guests (equipe)
+    @GET("guests")
+    suspend fun getGuests(
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int
+    ): Response<PaginatedResponse<GuestResponse>>
+
     @POST("guests")
     suspend fun createGuest(
         @Header("Authorization") bearer: String,
         @Body body: CreateGuestRequest
     ): Response<CreateGuestResponse>
+
+    @PATCH("guests/{id}/checkout")
+    suspend fun checkoutGuest(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String
+    ): Response<okhttp3.ResponseBody>
 
     // Rooms (equipe)
     @GET("rooms")
@@ -52,6 +64,20 @@ interface ApiService {
     suspend fun createUser(
         @Header("Authorization") bearer: String,
         @Body body: CreateUserRequest
+    ): Response<UserResponse>
+
+    @PATCH("users/{id}/role")
+    suspend fun updateUserRole(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String,
+        @Body body: UpdateRoleRequest
+    ): Response<UserResponse>
+
+    @PATCH("users/{id}/active")
+    suspend fun updateUserActive(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String,
+        @Body body: UpdateActiveRequest
     ): Response<UserResponse>
 
     // Menu (público: só disponíveis)

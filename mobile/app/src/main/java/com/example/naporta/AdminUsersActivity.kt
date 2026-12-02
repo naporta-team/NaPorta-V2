@@ -19,7 +19,17 @@ import kotlinx.coroutines.launch
 
 class AdminUsersActivity : BaseAdminActivity() {
 
-    private val adapter = UsersAdapter()
+    private val adapter = UsersAdapter { user ->
+        startActivity(
+            Intent(this, AdminUserDetailActivity::class.java).apply {
+                putExtra(AdminUserDetailActivity.EXTRA_USER_ID, user.id)
+                putExtra(AdminUserDetailActivity.EXTRA_USER_NAME, user.name)
+                putExtra(AdminUserDetailActivity.EXTRA_USER_EMAIL, user.email)
+                putExtra(AdminUserDetailActivity.EXTRA_USER_ROLE, user.role)
+                putExtra(AdminUserDetailActivity.EXTRA_USER_ACTIVE, user.active)
+            }
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +50,10 @@ class AdminUsersActivity : BaseAdminActivity() {
         findViewById<View>(R.id.btnNovoHospede)?.setOnClickListener {
             startActivity(Intent(this, CreateGuestActivity::class.java))
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
         loadUsers()
     }
 

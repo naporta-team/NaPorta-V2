@@ -128,6 +128,12 @@ open class BaseAdminActivity : AppCompatActivity() {
                 startActivity(Intent(this, AdminUsersActivity::class.java))
             }
         }
+        drawer.findViewById<LinearLayout>(R.id.itemHospedes)?.setOnClickListener {
+            drawer.closeDrawer(GravityCompat.START)
+            if (this !is AdminGuestsActivity) {
+                startActivity(Intent(this, AdminGuestsActivity::class.java))
+            }
+        }
         drawer.findViewById<LinearLayout>(R.id.itemCardapio)?.setOnClickListener {
             drawer.closeDrawer(GravityCompat.START)
             if (this !is AdminMenuActivity) {
@@ -145,6 +151,7 @@ open class BaseAdminActivity : AppCompatActivity() {
             is AdminDashboardActivity -> R.id.itemDashboard
             is AdminOrdersActivity -> R.id.itemPedidos
             is AdminUsersActivity -> R.id.itemUsuarios
+            is AdminGuestsActivity -> R.id.itemHospedes
             is AdminMenuActivity -> R.id.itemCardapio
             is AdminCategoriesActivity -> R.id.itemCategorias
             else -> null
@@ -157,7 +164,7 @@ open class BaseAdminActivity : AppCompatActivity() {
         val gray = Color.parseColor("#7C8492")
         val textDark = Color.parseColor("#172033")
 
-        val items = listOf(R.id.itemDashboard, R.id.itemPedidos, R.id.itemUsuarios, R.id.itemCardapio, R.id.itemCategorias)
+        val items = listOf(R.id.itemDashboard, R.id.itemPedidos, R.id.itemUsuarios, R.id.itemHospedes, R.id.itemCardapio, R.id.itemCategorias)
         for (id in items) {
             val item = drawer.findViewById<LinearLayout>(id) ?: continue
             val isActive = id == activeId

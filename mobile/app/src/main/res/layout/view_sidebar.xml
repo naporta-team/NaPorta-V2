@@ -158,6 +158,41 @@
                     app:tint="#7C8492" />
             </LinearLayout>
 
+            <!-- HÓSPEDES -->
+            <LinearLayout
+                android:id="@+id/itemHospedes"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_usuarios"
+                    app:tint="#7C8492" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:text="Hóspedes"
+                    android:textColor="#172033"
+                    android:textSize="15sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_arrow_right"
+                    app:tint="#7C8492" />
+            </LinearLayout>
+
             <!-- CARDÁPIO -->
             <LinearLayout
                 android:id="@+id/itemCardapio"
