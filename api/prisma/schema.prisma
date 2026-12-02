@@ -58,9 +58,9 @@ model Guest {
   room_id String @db.Uuid
   room    Room   @relation(fields: [room_id], references: [id])
 
-  active      Boolean  @default(true)
-  checked_in  DateTime @default(now())
-  checked_out DateTime
+  active      Boolean   @default(true)
+  checked_in  DateTime  @default(now())
+  checked_out DateTime?
 
   orders Order[]
 

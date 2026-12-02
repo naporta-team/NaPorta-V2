@@ -164,6 +164,10 @@ app.post(
       throw new AppError(401, "Credenciais inválidas.");
     }
 
+    if (!user.active) {
+      throw new AppError(403, "Usuário desativado.");
+    }
+
     const token = await reply.jwtSign(
       { name: user.name, role: user.role },
       { sign: { sub: user.id, expiresIn: "1d" } },
@@ -250,6 +254,35 @@ app.patch<{ Params: { id: string } }>(
     const user = await prisma.user.update({
       where: { id: req.params.id },
       data: { role },
+      omit: { password_hash: true },
+    });
+
+    return reply.status(200).send(user);
+  },
+);
+
+app.patch<{ Params: { id: string } }>(
+  "/users/:id/active",
+  { preHandler: requireRole("employee", "admin") },
+  async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+
+    if (req.params.id === req.user.sub) {
+      throw new AppError(400, "Você não pode desativar a própria conta.");
+    }
+
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!target) {
+      throw new AppError(404, "Usuário não encontrado.");
+    }
+
+    if (req.user.role === "employee" && target.role === "admin") {
+      throw new AppError(403, "Somente administradores alteram administradores.");
+    }
+
+    const user = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { active },
       omit: { password_hash: true },
     });
 
@@ -361,7 +394,7 @@ app.patch<{ Params: { id: string } }>(
   async (req, reply) => {
     const guest = await prisma.guest.update({
       where: { id: req.params.id },
-      data: { active: false },
+      data: { active: false, checked_out: new Date() },
     });
 
     return reply.status(200).send(guest);
