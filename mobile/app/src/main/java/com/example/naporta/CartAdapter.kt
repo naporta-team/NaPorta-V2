@@ -40,11 +40,14 @@ class CartAdapter(
             txtName.text = item.name
             txtPrice.text = money(item.price)
             txtQuantity.text = item.quantity.toString()
-            if (item.imageUrl.isNotBlank()) {
-                Glide.with(itemView.context).load(item.imageUrl).centerCrop().into(imgProduct)
-            } else {
-                imgProduct.setImageResource(R.drawable.img_hamburguer)
-            }
+
+            Glide.with(itemView.context)
+                .load(item.imageUrl.takeIf { it.isNotBlank() })
+                .placeholder(R.drawable.img_hamburguer)
+                .error(R.drawable.img_hamburguer)
+                .centerCrop()
+                .into(imgProduct)
+
             btnIncrease.setOnClickListener { onIncrease(item) }
             btnDecrease.setOnClickListener { onDecrease(item) }
             btnDelete.setOnClickListener { onRemove(item) }
